@@ -1,0 +1,29 @@
+import axios from 'axios';
+
+// Backend origin, set via REACT_APP_API_URL (see .env.example / .env.production).
+// Left empty in development, so requests go through the CRA proxy
+// configured in package.json ("proxy": "http://localhost:8000").
+export const API_ORIGIN = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+
+const api = axios.create({
+  baseURL: `${API_ORIGIN}/api`,
+  timeout: 60000,
+});
+
+export const checkHealth = () => axios.get(`${API_ORIGIN}/health`, { timeout: 15000 });
+
+export const predictCrop = (data) => api.post('/predict_crop', data);
+export const predictYield = (data) => api.post('/predict_yield', data);
+export const getSupportedCrops = () => api.get('/supported_crops');
+
+export const detectDisease = (imageFile) => {
+  const formData = new FormData();
+  formData.append('file', imageFile);
+  return api.post('/detect_disease', formData);
+};
+
+export const getWeather = (city) => api.get('/weather', { params: { city } });
+export const explainPrediction = (modelType, features) =>
+  api.post('/explain_prediction', { model_type: modelType, features });
+
+export default api;

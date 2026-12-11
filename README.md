@@ -1,209 +1,134 @@
-# 🌾 AI Farm Intelligence System
+# 🌾 Krishi Buddy
 
-An AI-powered agricultural decision support system that leverages machine learning to help farmers make data-driven decisions for improved crop yields and farm management.
+An AI-powered farming assistant: crop recommendation, yield prediction, plant-disease detection from leaf photos, weather-based advice, and explanations of every prediction.
 
-## 🎯 Features
+## Features
 
-- **🌱 Crop Recommendation**: Get intelligent crop suggestions based on soil conditions, climate, and historical data
-- **📊 Yield Prediction**: Predict crop yields to optimize planning and resource allocation
-- **🔍 Disease Detection**: AI-powered plant disease detection using image recognition
-- **🌦️ Weather Advisory**: Real-time weather insights and agricultural recommendations
-- **🧠 Explainable AI**: Understand model predictions with detailed explanations and visualizations
+| Feature | What it does |
+|---|---|
+| 🌱 Crop recommendation | Suggests the best crops (top 3) from soil N-P-K, pH, temperature, humidity and rainfall |
+| 📊 Yield prediction | Predicts yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year |
+| 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
+| 🌦️ Weather advisory | Current weather for a city plus farming advice (irrigation, spraying, frost, fungal risk) |
+| 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
 
-## 🏗️ Architecture
-
-The system is built with a modern full-stack approach:
+## Project structure
 
 ```
-AI-Farm-Intelligence-System/
-├── frontend/                 # React + Vite + Tailwind CSS
-│   ├── src/
-│   │   ├── pages/           # Page components (Dashboard, Crop, Yield, Disease, Weather, etc.)
-│   │   ├── styles/          # CSS styling with Tailwind
-│   │   └── App.jsx          # Main application component
-│   └── package.json
-├── backend/                  # Python FastAPI server
-│   ├── main.py              # FastAPI application entry point
-│   ├── routes/              # API route handlers
-│   │   ├── crop.py
-│   │   ├── yield_pred.py
-│   │   ├── disease.py
-│   │   ├── weather.py
-│   │   └── explain.py
-│   ├── models/              # ML model files
-│   └── requirements.txt      # Python dependencies
+Krishi_Buddy/
+├── backend/            FastAPI server
+│   ├── main.py         app entry point (CORS, model preloading, routers)
+│   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, explain.py
+│   ├── test_api.py     smoke tests against a running server
+│   └── retrain_yield_rf.py   rebuilds the smaller yield model used for SHAP
+├── frontend/           React (Create React App) + Tailwind CSS 3
+│   └── src/            App.jsx, api/index.js, pages/, styles/
+├── ml_models/          trained models loaded by the backend
+├── ml_training/        scripts that produce ml_models/
+├── data/               training datasets (CSV)
+└── deployment/         Dockerfile for the backend
 ```
 
-## 🛠️ Tech Stack
+## Tech stack
 
-### Frontend (67.4% JavaScript)
-- **React** 18.3 - UI library
-- **Vite** - Fast build tool with Tailwind CSS
-- **Tailwind CSS** 3.4 - Utility-first CSS framework
-- **React Router** 6.23 - Client-side routing
-- **Framer Motion** 12.38 - Animation library
-- **Chart.js & Plotly.js** - Data visualization
-- **Lucide React** - Icon library
-- **Axios** - HTTP client
+- **Frontend:** React 18, Create React App, Tailwind CSS 3, React Router 6, Framer Motion, Chart.js, Axios, Lucide icons
+- **Backend:** FastAPI, scikit-learn, PyTorch / TorchVision, SHAP, httpx, pandas
+- **Models:** Random Forest (crop, yield), ResNet18 (disease)
 
-### Backend (30.1% Python)
-- **FastAPI** - Modern Python web framework
-- **PyTorch** & **TorchVision** - Deep learning for disease detection
-- **Scikit-learn** - Machine learning algorithms
-- **Pandas & NumPy** - Data processing
-- **SHAP** - Model explainability
-- **HTTPx** - Weather API integration
+## Getting started
 
-### Other (2.5%)
-- CSS styling and configuration files
+Prerequisites: **Python 3.10+** and **Node.js 18+**.
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 14+ and npm/yarn
-- Python 3.8+
-- pip (Python package manager)
-
-### Frontend Setup
+### 1. Backend
 
 ```bash
-cd ai-farm-intelligence-system-main/frontend
-
-# Install dependencies
-npm install
-
-# Start development server (runs on http://localhost:3000)
-npm start
-
-# Build for production
-npm build
-```
-
-The frontend is configured to proxy API requests to `http://localhost:8000` during development.
-
-### Backend Setup
-
-```bash
-cd ai-farm-intelligence-system-main/backend
-
-# Create virtual environment (optional but recommended)
+cd backend
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# Windows:  venv\Scripts\activate      macOS/Linux:  source venv/bin/activate
 
-# Install dependencies
-pip install -r requirements.txt
+# Optional but much smaller download: CPU-only PyTorch
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt
 
-# Start the server (runs on http://localhost:8000)
-python main.py
+cp .env.example .env        # then add your OPENWEATHER_API_KEY
+uvicorn main:app --reload --port 8000
 ```
 
-**Note**: Models are preloaded at startup for faster first request performance.
+On Windows, if `python` opens the Microsoft Store, use `py` instead.
 
-### Environment Variables
+API docs: http://localhost:8000/docs
 
-Create a `.env` file in the backend directory:
+### 2. Frontend
 
-```env
-FRONTEND_URL=http://localhost:3000
+```bash
+cd frontend
+npm install
+npm start                   # http://localhost:3000
 ```
 
-For production deployments, update `FRONTEND_URL` to your deployed frontend URL.
+In development the frontend proxies API calls to `http://localhost:8000`, so no extra config is needed.
 
-## 📡 API Endpoints
+### 3. Smoke test
 
-The backend provides comprehensive RESTful APIs:
+With the backend running:
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/crop` | POST | Get crop recommendations |
-| `/api/yield` | POST | Predict crop yield |
-| `/api/disease` | POST | Detect plant diseases from images |
-| `/api/weather` | GET | Get weather advisory |
-| `/api/explain` | POST | Get model prediction explanations |
-| `/health` | GET | Health check endpoint |
-| `/docs` | GET | Interactive API documentation (Swagger) |
-
-Full API documentation available at `http://localhost:8000/docs` when the backend is running.
-
-## 🎨 Frontend Pages
-
-- **Dashboard** - Overview of all system capabilities
-- **Crop Recommendation** - Input soil and climate data for crop suggestions
-- **Yield Prediction** - Predict yields based on farm parameters
-- **Disease Detection** - Upload plant images for disease identification
-- **Weather Advisory** - View weather insights and recommendations
-- **Explain AI** - Understand model decisions with visualizations
-
-## 🤖 Machine Learning Models
-
-### Crop Recommendation
-- Multi-class classification model trained on agricultural datasets
-- Considers: N, P, K ratios, temperature, humidity, pH, rainfall
-
-### Yield Prediction
-- Regression model for predicting crop production
-- Features: fertilizer usage, pesticide usage, temperature, humidity, rainfall
-
-### Disease Detection
-- Deep learning model (PyTorch) for plant disease classification
-- Processes plant leaf images to identify diseases
-
-### Model Explainability
-- SHAP (SHapley Additive exPlanations) integration
-- Feature importance analysis with visualizations
-- Decision explanations for each prediction
-
-## 🌐 Deployment
-
-### Frontend (Vercel)
-The frontend is configured for deployment on Vercel:
-```
-https://ai-farm-frontend.vercel.app
+```bash
+cd backend
+python test_api.py
 ```
 
-### Backend (FastAPI)
-The backend can be deployed on:
-- Heroku
-- Railway
-- DigitalOcean
-- AWS (EC2, Lambda with API Gateway)
-- Google Cloud Run
+## Configuration
 
-**CORS Configuration**: The backend accepts requests from:
-- Local development: `http://localhost:3000`, `http://localhost:3001`
-- Production: Configured via `FRONTEND_URL` environment variable
-- Vercel preview deployments: All URLs matching `*.vercel.app`
+**`backend/.env`**
 
-## 📊 Language Composition
+| Variable | Purpose |
+|---|---|
+| `OPENWEATHER_API_KEY` | Required for the weather advisory ([free key](https://openweathermap.org/api)) |
+| `PORT` | Port for `python main.py` (default 8000) |
+| `FRONTEND_URL` | Deployed frontend URL(s), comma-separated, allowed by CORS |
+| `FRONTEND_ORIGIN_REGEX` | Optional regex for preview deployments |
 
-- **JavaScript**: 67.4% (Frontend with React)
-- **Python**: 30.1% (Backend with FastAPI & ML models)
-- **CSS**: 2.2% (Styling with Tailwind)
-- **Other**: 0.3%
+**`frontend/.env.production`** (or your host's environment settings)
 
-## 🔒 CORS & Security
+| Variable | Purpose |
+|---|---|
+| `REACT_APP_API_URL` | Backend origin used by production builds, without `/api` |
 
-CORS is configured to allow:
-- Development environments (localhost on multiple ports)
-- Production deployments via environment variable
-- Vercel preview URLs (for preview deployments)
+## API endpoints
 
-## 📝 License
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/predict_crop` | Crop recommendation |
+| POST | `/api/predict_yield` | Yield prediction |
+| GET | `/api/supported_crops` | Crops the yield model knows |
+| POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB) |
+| GET | `/api/weather?city=Pune` | Weather plus advisories |
+| POST | `/api/explain_prediction` | SHAP explanation (`model_type`: `crop` or `yield`) |
+| GET | `/health` | Health check |
 
-This project is open source and available under the MIT License.
+## Models and their limits
 
-## 👨‍💻 Author
+| Model | Data | Notes |
+|---|---|---|
+| Crop recommendation | Kaggle crop recommendation dataset (2,200 rows, 22 crops) | ~99% test accuracy, but the dataset is small and clean, so real-field accuracy will be lower |
+| Yield prediction | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
+| Disease detection | PlantVillage (lab photos, 38 classes) | Less reliable on field photos; doesn't cover rice, wheat, cotton or sugarcane |
 
-**Neeraj-NP**
+Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
 
-## 🤝 Contributing
+## Deployment
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+**Backend (Docker):**
 
-## 📧 Support
+```bash
+docker build -f deployment/Dockerfile -t krishi-buddy-api .
+docker run -p 8000:8000 --env-file backend/.env krishi-buddy-api
+```
 
-For issues or questions, please create an issue on the GitHub repository.
+The container listens on `$PORT`, so it works on Render, Railway and Cloud Run.
 
----
+**Frontend:** set `REACT_APP_API_URL` and run `npm run build`; deploy `frontend/build` to Vercel or Netlify. Add the frontend URL to the backend's `FRONTEND_URL`.
 
-**Built with ❤️ for farmers and agricultural professionals**
+## License
+
+MIT
