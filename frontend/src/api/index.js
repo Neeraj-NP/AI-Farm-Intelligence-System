@@ -25,6 +25,9 @@ export const detectDisease = (imageFile) => {
 /** Weather + 5-day forecast. Pass { city } or { lat, lon }; lang is 'en' or 'hi'. */
 export const getWeather = ({ city, lat, lon, lang = 'en' }) =>
   api.get('/weather', { params: { city, lat, lon, lang } });
+/** Latest mandi (APMC) prices in ₹/quintal. commodity is a key like 'wheat'; state is optional. */
+export const getMandiPrices = ({ commodity, state }) =>
+  api.get('/mandi/prices', { params: { commodity, state } });
 export const explainPrediction = (modelType, features) =>
   api.post('/explain_prediction', { model_type: modelType, features });
 

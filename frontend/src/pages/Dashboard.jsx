@@ -4,7 +4,8 @@ import { motion, useInView } from 'framer-motion';
 import {
   ArrowRight, Cpu, TrendingUp, Leaf, CloudSun, Zap,
   Activity, BrainCircuit, AlertTriangle, CheckCircle2,
-  UserCheck, GraduationCap, Sprout, ChevronRight
+  UserCheck, GraduationCap, Sprout, ChevronRight,
+  IndianRupee,
 } from 'lucide-react';
 import {
   Chart, RadarController, RadialLinearScale,
@@ -21,13 +22,14 @@ const FEATURES = [
   { path: '/yield', Icon: TrendingUp, color: '#2563eb', bg: '#dbeafe', darkBg: 'rgba(96,165,250,0.1)' },
   { path: '/disease', Icon: Cpu, color: '#d97706', bg: '#fef3c7', darkBg: 'rgba(251,191,36,0.1)' },
   { path: '/weather', Icon: CloudSun, color: '#7c3aed', bg: '#ede9fe', darkBg: 'rgba(167,139,250,0.1)' },
+  { path: '/mandi', Icon: IndianRupee, color: '#ca8a04', bg: '#fef9c3', darkBg: 'rgba(250,204,21,0.1)' },
   { path: '/explain', Icon: BrainCircuit, color: '#0891b2', bg: '#e0f2fe', darkBg: 'rgba(34,211,238,0.1)' },
 ];
 
 const IMPACT_ICONS = ['🌍', '📉', '🤖', '⚡'];
 const PROBLEM_ICONS = ['🌾', '🦠', '☁️', '📊'];
 // Same order as FEATURES so each step opens its own page
-const HOW_ICONS = ['🌱', '📈', '🍃', '🌤️', '🧠'];
+const HOW_ICONS = ['🌱', '📈', '🍃', '🌤️', '💰', '🧠'];
 
 const WHO_FOR = [
   { Icon: Sprout, color: '#16a34a', bg: '#dcfce7', darkBg: 'rgba(74,222,128,0.1)' },

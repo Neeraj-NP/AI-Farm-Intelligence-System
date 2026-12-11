@@ -2,7 +2,7 @@
 // and the weather page shows the forecast returned by the API. Run: npm test
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { act } from 'react-dom/test-utils';
+import { act } from 'react';
 import App from './App';
 import { LanguageProvider } from './i18n';
 import en from './i18n/en';
@@ -20,10 +20,12 @@ jest.mock('./api', () => ({
   detectDisease: jest.fn(),
   explainPrediction: jest.fn(),
   getWeather: jest.fn(),
+  getMandiPrices: jest.fn(),
 }));
 
 // jsdom lacks these browser APIs used by framer-motion and the theme toggle
 beforeAll(() => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
   window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {} }));
   HTMLCanvasElement.prototype.getContext = () => null;
@@ -65,6 +67,7 @@ const PAGES = [
   ['/yield', d => d.yieldPage.title],
   ['/disease', d => d.disease.title],
   ['/weather', d => d.weather.title],
+  ['/mandi', d => d.mandi.title],
   ['/explain', d => d.explain.subtitle],
 ];
 
@@ -111,4 +114,45 @@ test('weather page shows current advice and 5-day forecast in Hindi', async () =
   expect(text).toContain('12.5 मिमी');
   expect(text).toContain('80% संभावना');
   expect(missingKeys()).toEqual([]);
+});
+
+test('mandi page shows best, typical and lowest prices for the chosen crop in Hindi', async () => {
+  api.getMandiPrices.mockResolvedValue({
+    data: {
+      commodity: 'wheat', state: 'Punjab', unit: 'INR/quintal', limited: true, stale: false,
+      records: [
+        { state: 'Punjab', district: 'Patiala', market: 'Patiala APMC', variety: 'Local', grade: 'FAQ', arrival_date: '2026-12-11', min_price: 2500, max_price: 2700, modal_price: 2650 },
+        { state: 'Punjab', district: 'Ludhiana', market: 'Khanna APMC', variety: 'Dara', grade: 'FAQ', arrival_date: '2026-12-11', min_price: 2400, max_price: 2550, modal_price: 2500 },
+        { state: 'Punjab', district: 'Sangrur', market: 'Dhuri APMC', variety: 'Local', grade: 'FAQ', arrival_date: '2026-12-11', min_price: 2380, max_price: 2420, modal_price: 2400 },
+      ],
+      summary: { reports: 3, markets: 3, highest: 2650, highest_market: 'Patiala APMC', highest_district: 'Patiala', lowest: 2400, median: 2500, latest_date: '2026-12-11' },
+    },
+  });
+  localStorage.setItem('mandi.state', 'Punjab');
+  await renderAt('/mandi', 'hi');
+  expect(api.getMandiPrices).not.toHaveBeenCalled();          // nothing picked yet
+  expect(container.textContent).toContain(hi.mandi.pickPrompt);
+
+  const wheat = [...container.querySelectorAll('button')].find(b => b.textContent === 'गेहूँ');
+  await act(async () => wheat.click());
+  await flush();
+
+  expect(api.getMandiPrices).toHaveBeenCalledWith({ commodity: 'wheat', state: 'Punjab' });
+  const text = container.textContent;
+  expect(text).toContain('गेहूँ · पंजाब');
+  expect(text).toContain('₹2,650');                            // best price
+  expect(text).toContain('≈ ₹26.5/किलो');
+  expect(text).toContain('Patiala APMC, Patiala में');
+  expect(text).toContain(hi.mandi.limited);
+  expect(localStorage.getItem('mandi.commodity')).toBe('wheat');
+  expect(missingKeys()).toEqual([]);
+});
+
+test('mandi page explains when the price service is down', async () => {
+  api.getMandiPrices.mockRejectedValue({ response: { status: 502, data: { detail: 'Mandi price service unavailable.' } } });
+  localStorage.setItem('mandi.commodity', 'onion');
+  await renderAt('/mandi', 'en');
+  await flush();
+  expect(api.getMandiPrices).toHaveBeenCalledWith({ commodity: 'onion', state: undefined });
+  expect(container.textContent).toContain(en.mandi.unavailable);
 });

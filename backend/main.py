@@ -6,12 +6,12 @@ import os, logging
 
 load_dotenv()
 
-from routes import crop, yield_pred, disease, weather, explain  # noqa: E402
+from routes import crop, yield_pred, disease, weather, explain, mandi  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 
 @asynccontextmanager
@@ -64,6 +64,7 @@ app.include_router(yield_pred.router, prefix="/api", tags=["Yield Prediction"])
 app.include_router(disease.router,    prefix="/api", tags=["Disease Detection"])
 app.include_router(weather.router,    prefix="/api", tags=["Weather Advisory"])
 app.include_router(explain.router,    prefix="/api", tags=["Explainable AI"])
+app.include_router(mandi.router,      prefix="/api", tags=["Mandi Prices"])
 
 
 @app.get("/")

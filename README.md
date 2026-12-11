@@ -1,6 +1,6 @@
 # 🌾 Krishi Buddy
 
-An AI-powered farming assistant: crop recommendation, yield prediction, plant-disease detection from leaf photos, weather-based advice with a 5-day forecast, and explanations of every prediction. Available in **English and Hindi (हिन्दी)**.
+An AI-powered farming assistant: crop recommendation, yield prediction, plant-disease detection from leaf photos, weather-based advice with a 5-day forecast, live mandi prices, and explanations of every prediction. Available in **English and Hindi (हिन्दी)**.
 
 ## Features
 
@@ -11,6 +11,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
 | 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
+| 💰 Mandi prices | Today's APMC market prices for 30 crops (government AGMARKNET data): best, typical and lowest price in your state, and a mandi-by-mandi table |
 | 🗣️ Hindi / English | Every page, crop and disease name, and the weather advice can be switched to Hindi from the navbar |
 
 ## Project structure
@@ -19,8 +20,9 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 Krishi_Buddy/
 ├── backend/            FastAPI server
 │   ├── main.py         app entry point (CORS, model preloading, routers)
-│   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, explain.py
+│   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, mandi.py, explain.py
 │   ├── weather_advice.py   farming advice rules (English + Hindi), forecast summaries
+│   ├── mandi_data.py   mandi commodity/state lists, price cleaning and summaries
 │   ├── tests/          pytest unit tests (no API key needed)
 │   ├── test_api.py     smoke tests against a running server
 │   └── retrain_yield_rf.py   rebuilds the smaller yield model used for SHAP
@@ -88,6 +90,7 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | Variable | Purpose |
 |---|---|
 | `OPENWEATHER_API_KEY` | Required for the weather advisory ([free key](https://openweathermap.org/api)) |
+| `DATA_GOV_API_KEY` | Optional, for mandi prices ([free key](https://data.gov.in): sign up → My Account → API key). Without it a public demo key is used, which returns only partial results |
 | `PORT` | Port for `python main.py` (default 8000) |
 | `FRONTEND_URL` | Deployed frontend URL(s), comma-separated, allowed by CORS |
 | `FRONTEND_ORIGIN_REGEX` | Optional regex for preview deployments |
@@ -107,12 +110,24 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | GET | `/api/supported_crops` | Crops the yield model knows |
 | POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB) |
 | GET | `/api/weather?city=Pune&lang=hi` | Current weather, 5-day forecast and advice. Use `lat`/`lon` instead of `city` for GPS; `lang` is `en` or `hi` |
+| GET | `/api/mandi/prices?commodity=wheat&state=Punjab` | Latest mandi prices in ₹/quintal, best price first, with a summary. `state` is optional; names as listed by `/api/mandi/options` |
+| GET | `/api/mandi/options` | Commodity keys and state names accepted by `/api/mandi/prices` |
 | POST | `/api/explain_prediction` | SHAP explanation (`model_type`: `crop` or `yield`) |
 | GET | `/health` | Health check |
 
 ## Translations
 
 All UI text lives in `frontend/src/i18n/en.js` and `hi.js`; pages call `t('section.key')`. To add text, add the key to both files and run `npm run check:i18n`. Weather advice is translated on the backend in `backend/weather_advice.py`. To add another language, copy `hi.js` (e.g. to `mr.js`), register it in `src/i18n/index.js`, and add the language to `LANGS` and each template in `weather_advice.py`.
+
+## Mandi price data
+
+Prices come from the Ministry of Agriculture's daily AGMARKNET feed on [data.gov.in](https://data.gov.in) (`backend/routes/mandi.py`). Notes:
+
+- The feed only has the latest reporting day, so there is no price history or trend yet.
+- Its commodity filter is fuzzy (asking for "Green Gram" also returns "Green Chilli"), so the backend keeps exact matches only.
+- data.gov.in stalls requests whose User-Agent looks like a Python HTTP library, so the backend sends `KrishiBuddy/<version>`.
+- The service is often slow or down. Answers are cached for 30 minutes, and if the feed fails the last good answer is shown with a notice.
+- Commodity and state names must match the feed's spelling (e.g. `Chattisgarh`, `NCT of Delhi`). Edit `COMMODITIES`/`STATES` in `backend/mandi_data.py` and the matching lists in `frontend/src/pages/MandiPrices.jsx` together.
 
 ## Models and their limits
 
