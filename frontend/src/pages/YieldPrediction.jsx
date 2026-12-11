@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { BarChart2, TrendingUp, TrendingDown, Minus, Info } from 'lucide-react';
+import { BarChart2, TrendingUp, Info } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler } from 'chart.js';
 import { predictYield, explainPrediction, getSupportedCrops } from '../api';
+import { useI18n, yieldCropLabel, featureLabel, shapSummary } from '../i18n';
 
 Chart.register(LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler);
 
@@ -15,24 +16,25 @@ const NATIONAL_AVG = {
   'Soybeans': 10000, 'Sweet potatoes': 21000, 'Wheat': 32000, 'Yams': 35000,
 };
 
-function getYieldContext(predicted, crop) {
-  const avg = NATIONAL_AVG[crop] || 20000;
-  const pct = ((predicted - avg) / avg) * 100;
-  if (pct > 20) return { label: 'Above average', color: '#16a34a', icon: '↑', tip: `Your predicted yield is ${Math.abs(pct).toFixed(0)}% above the typical average for ${crop}.` };
-  if (pct < -20) return { label: 'Below average', color: '#dc2626', icon: '↓', tip: `Yield is ${Math.abs(pct).toFixed(0)}% below average. Consider improving soil nutrients or irrigation.` };
-  return { label: 'Near average', color: '#d97706', icon: '→', tip: `Yield is close to the typical average for ${crop}. Small improvements in pesticide or rainfall management can help.` };
-}
-
-const YIELD_TIPS = [
-  { icon: '💧', tip: 'Optimise irrigation — water stress is the #1 factor reducing yield below potential.' },
-  { icon: '🌿', tip: 'Use balanced NPK fertiliser. Nitrogen deficiency reduces yield by 20–40% in cereals.' },
-  { icon: '🛡️', tip: 'Apply pesticides at the right crop growth stage, not just when damage is visible.' },
-  { icon: '🌡️', tip: 'Extreme heat (>35°C) during flowering causes permanent yield loss in most crops.' },
+const NUM_FIELDS = [
+  { name: 'year', unit: '1990–2013', min: 1990, max: 2013, step: 1 },
+  { name: 'rainfall', unit: 'mm', min: 0, max: 3000, step: 1 },
+  { name: 'temperature', unit: 'c', min: 0, max: 50, step: 0.1 },
+  { name: 'pesticide_use', unit: 'tonnes', min: 0, max: 500, step: 0.1 },
 ];
 
-const infoRef_outer = React.createRef();
+const IMPROVE_ICONS = ['💧', '🌿', '🛡️', '🌡️'];
+
+function yieldContext(predicted, crop) {
+  const avg = NATIONAL_AVG[crop] || 20000;
+  const pct = ((predicted - avg) / avg) * 100;
+  if (pct > 20) return { key: 'above', color: '#16a34a', icon: '↑', pct };
+  if (pct < -20) return { key: 'below', color: '#dc2626', icon: '↓', pct };
+  return { key: 'near', color: '#d97706', icon: '→', pct };
+}
 
 export default function YieldPrediction() {
+  const { t, tOr, num } = useI18n();
   const [form, setForm] = useState(INIT);
   const [crops, setCrops] = useState([]);
   const [result, setResult] = useState(null);
@@ -48,7 +50,7 @@ export default function YieldPrediction() {
   useEffect(() => {
     getSupportedCrops()
       .then(r => { const l = r.data.crops; setCrops(l); setForm(f => ({ ...f, crop: l[0] || '' })); })
-      .catch(() => setError('Could not load crop list. Make sure backend is running.'));
+      .catch(() => setError(t('yieldPage.cropListError')));
   }, []);
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function YieldPrediction() {
       data: {
         labels: chartData.years, datasets: [
           {
+            label: t('yieldPage.predicted'),
             data: chartData.yields, borderColor: '#22c55e',
             backgroundColor: dark ? 'rgba(34,197,94,0.06)' : 'rgba(34,197,94,0.08)',
             borderWidth: 2,
@@ -67,11 +70,11 @@ export default function YieldPrediction() {
             pointRadius: chartData.years.map(y => y === chartData.sel ? 7 : 3),
             tension: 0.4, fill: true
           },
-          // National average line
           {
+            label: t('yieldPage.nationalAvg'),
             data: chartData.years.map(() => NATIONAL_AVG[chartData.crop] || 20000),
             borderColor: dark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
-            borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, fill: false, label: 'National avg'
+            borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, fill: false,
           },
         ]
       },
@@ -79,7 +82,7 @@ export default function YieldPrediction() {
         responsive: true, maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: ctx => `  ${Math.round(ctx.raw).toLocaleString()} hg/ha` } }
+          tooltip: { callbacks: { label: ctx => `  ${ctx.dataset.label}: ${Math.round(ctx.raw).toLocaleString('en-IN')} hg/ha` } }
         },
         scales: {
           x: { grid: { color: dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }, ticks: { color: dark ? '#9ab89a' : '#64748b', font: { size: 11 } } },
@@ -87,7 +90,7 @@ export default function YieldPrediction() {
         }
       }
     });
-  }, [chartData]);
+  }, [chartData, t]);
 
   useEffect(() => () => { if (chartInst.current) chartInst.current.destroy(); }, []);
 
@@ -109,12 +112,15 @@ export default function YieldPrediction() {
       });
       setExp(explanation);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Prediction failed. Is the backend running?');
+      const d = err.response?.data?.detail;
+      setError(typeof d === 'string' ? d : t('common.backendDown'));
     } finally { setLoading(false); }
   };
 
   const maxShap = exp ? Math.max(...exp.contributions.map(c => Math.abs(c.shap_value))) : 1;
-  const yieldCtx = result ? getYieldContext(result.predicted_yield, result.crop) : null;
+  const ctx = result ? yieldContext(result.predicted_yield, result.crop) : null;
+  const cropName = result ? yieldCropLabel(tOr, result.crop) : '';
+  const unit = u => (u.includes('–') ? u : t(`common.units.${u}`));
 
   return (
     <div>
@@ -122,10 +128,10 @@ export default function YieldPrediction() {
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <TrendingUp size={22} color="#2563eb" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>Yield Prediction</h1>
+          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('yieldPage.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>
-          Estimate expected crop harvest in hg/ha — plan finances and operations before sowing.
+          {t('yieldPage.subtitle')}
         </p>
       </motion.div>
 
@@ -134,31 +140,26 @@ export default function YieldPrediction() {
         <motion.div className="rounded-[22px] p-7 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
           initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-5 font-display" style={{ color: 'var(--text-3)' }}>Prediction inputs</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-5 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.inputsTitle')}</p>
           <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-1.5 mb-4">
-              <label className="text-[13px] font-semibold" style={{ color: 'var(--text-2)' }}>Crop type</label>
-              <select name="crop" value={form.crop} onChange={handleChange} required>
+              <label htmlFor="yield-crop" className="text-[13px] font-semibold" style={{ color: 'var(--text-2)' }}>{t('yieldPage.cropType')}</label>
+              <select id="yield-crop" name="crop" value={form.crop} onChange={handleChange} required>
                 {crops.length === 0
-                  ? <option value="">Loading crops...</option>
-                  : crops.map(c => <option key={c} value={c}>{c}</option>)
+                  ? <option value="">{t('yieldPage.loadingCrops')}</option>
+                  : crops.map(c => <option key={c} value={c}>{yieldCropLabel(tOr, c)}</option>)
                 }
               </select>
             </div>
-            {[
-              { name: 'year', label: 'Year', unit: '1990–2013', min: 1990, max: 2013, step: 1, hint: 'Historical data range' },
-              { name: 'rainfall', label: 'Annual rainfall', unit: 'mm', min: 0, max: 3000, step: 1, hint: 'Total yearly rainfall in mm' },
-              { name: 'temperature', label: 'Avg temperature', unit: '°C', min: 0, max: 50, step: 0.1, hint: 'Average annual temperature' },
-              { name: 'pesticide_use', label: 'Pesticide use', unit: 'tonnes', min: 0, max: 500, step: 0.1, hint: 'Total pesticide used in tonnes' },
-            ].map(f => (
+            {NUM_FIELDS.map(f => (
               <div key={f.name} className="flex flex-col gap-1.5 mb-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-[13px] font-semibold" style={{ color: 'var(--text-2)' }}>
-                    {f.label} <span className="text-[11px] font-normal" style={{ color: 'var(--text-3)' }}>{f.unit}</span>
+                  <label htmlFor={`yield-${f.name}`} className="text-[13px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                    {t(`yieldPage.fields.${f.name}.label`)} <span className="text-[11px] font-normal" style={{ color: 'var(--text-3)' }}>{unit(f.unit)}</span>
                   </label>
-                  <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>{f.hint}</span>
+                  <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>{t(`yieldPage.fields.${f.name}.hint`)}</span>
                 </div>
-                <input type="number" name={f.name} value={form[f.name]} onChange={handleChange}
+                <input id={`yield-${f.name}`} type="number" name={f.name} value={form[f.name]} onChange={handleChange}
                   required min={f.min} max={f.max} step={f.step} />
               </div>
             ))}
@@ -166,10 +167,10 @@ export default function YieldPrediction() {
             <motion.button type="submit" disabled={loading || !form.crop} whileTap={{ scale: 0.98 }}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-[10px] font-semibold text-sm text-white transition-all duration-200 cursor-pointer mt-2"
               style={{ background: '#15803d', minHeight: 44 }}>
-              {loading ? <><span className="spinner" />Predicting...</> : <><BarChart2 size={15} />Predict Yield</>}
+              {loading ? <><span className="spinner" />{t('yieldPage.predicting')}</> : <><BarChart2 size={15} />{t('yieldPage.submit')}</>}
             </motion.button>
             {error && (
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="alert"
                 className="mt-3 text-sm p-3 rounded-[10px] border-l-4 border-red-500 bg-red-50 text-red-700">
                 {error}
               </motion.p>
@@ -180,11 +181,10 @@ export default function YieldPrediction() {
           <div className="mt-5 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
             <div className="flex items-center gap-1.5 mb-2">
               <Info size={12} color="#16a34a" />
-              <p className="text-[11px] font-bold uppercase tracking-widest font-display" style={{ color: 'var(--text-3)' }}>What is hg/ha?</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.hghaTitle')}</p>
             </div>
             <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
-              <strong style={{ color: 'var(--text-1)' }}>Hectograms per hectare</strong> — the standard international yield unit.
-              Divide by 10,000 to get tonnes/ha. Example: 30,000 hg/ha = 3 tonnes/ha (good wheat yield in India).
+              <strong style={{ color: 'var(--text-1)' }}>{t('yieldPage.hghaStrong')}</strong>{t('yieldPage.hghaBody')}
             </p>
           </div>
         </motion.div>
@@ -198,7 +198,7 @@ export default function YieldPrediction() {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="text-5xl mb-3">📊</div>
                 <p className="text-sm font-light" style={{ color: 'var(--text-3)' }}>
-                  Select a crop, fill in climate inputs<br />and click <strong style={{ color: 'var(--text-2)' }}>Predict Yield</strong>.
+                  {t('yieldPage.emptyLine1')}<br />{t('yieldPage.emptyLine2')} <strong style={{ color: 'var(--text-2)' }}>{t('yieldPage.submit')}</strong>.
                 </p>
               </motion.div>
             )}
@@ -209,32 +209,31 @@ export default function YieldPrediction() {
                 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
 
                 <div className="text-center mb-5 pb-5 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <div className="text-[13px] mb-1" style={{ color: 'var(--text-2)' }}>{result.crop} — predicted yield</div>
+                  <div className="text-[13px] mb-1" style={{ color: 'var(--text-2)' }}>{t('yieldPage.predictedYield', { crop: cropName })}</div>
                   <motion.div className="font-display font-extrabold text-5xl leading-none mb-1"
                     style={{ color: '#15803d', letterSpacing: '-0.04em' }}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                    {Math.round(result.predicted_yield).toLocaleString()}
+                    {num(Math.round(result.predicted_yield))}
                   </motion.div>
-                  <div className="text-sm mb-1" style={{ color: 'var(--text-3)' }}>{result.unit}</div>
+                  <div className="text-sm mb-1" style={{ color: 'var(--text-3)' }}>{t('common.units.hgha')}</div>
                   <div className="text-[13px] mb-3" style={{ color: 'var(--text-2)' }}>
-                    ≈ <strong>{(result.predicted_yield / 10000).toFixed(2)} tonnes/ha</strong>
+                    ≈ <strong>{(result.predicted_yield / 10000).toFixed(2)} {t('common.units.tha')}</strong>
                   </div>
 
-                  {/* Comparison badge */}
-                  {yieldCtx && (
+                  {ctx && (
                     <motion.div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold"
-                      style={{ background: yieldCtx.color + '18', color: yieldCtx.color }}
+                      style={{ background: ctx.color + '18', color: ctx.color }}
                       initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.25 }}>
-                      <span>{yieldCtx.icon}</span>{yieldCtx.label}
+                      <span>{ctx.icon}</span>{t(`yieldPage.ctx.${ctx.key}.label`)}
                     </motion.div>
                   )}
                 </div>
 
-                {yieldCtx && (
+                {ctx && (
                   <motion.p className="text-[12px] p-3 rounded-xl mb-4"
-                    style={{ background: 'var(--bg-muted)', color: 'var(--text-2)', borderLeft: `2px solid ${yieldCtx.color}` }}
+                    style={{ background: 'var(--bg-muted)', color: 'var(--text-2)', borderLeft: `2px solid ${ctx.color}` }}
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                    💡 {yieldCtx.tip}
+                    💡 {t(`yieldPage.ctx.${ctx.key}.tip`, { pct: Math.abs(ctx.pct).toFixed(0), crop: cropName })}
                   </motion.p>
                 )}
               </motion.div>
@@ -246,21 +245,21 @@ export default function YieldPrediction() {
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-[11px] font-bold uppercase tracking-widest font-display" style={{ color: 'var(--text-3)' }}>
-                    Yield projection 2000–2013
+                    {t('yieldPage.projection')}
                   </p>
                   <div className="flex gap-3 text-[11px]" style={{ color: 'var(--text-3)' }}>
                     <span className="flex items-center gap-1.5">
                       <span style={{ width: 12, height: 2, background: '#22c55e', display: 'inline-block', borderRadius: 2 }} />
-                      Predicted
+                      {t('yieldPage.predicted')}
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span style={{ width: 12, height: 0, borderTop: '2px dashed rgba(0,0,0,0.3)', display: 'inline-block' }} />
-                      National avg
+                      {t('yieldPage.nationalAvg')}
                     </span>
                   </div>
                 </div>
                 <div style={{ position: 'relative', height: 190 }}><canvas ref={chartRef} /></div>
-                <p className="text-[11px] mt-2" style={{ color: 'var(--text-3)' }}>🟡 Orange dot = your selected year</p>
+                <p className="text-[11px] mt-2" style={{ color: 'var(--text-3)' }}>{t('yieldPage.selectedYear')}</p>
               </motion.div>
             )}
 
@@ -268,18 +267,18 @@ export default function YieldPrediction() {
               <motion.div key="shap" className="rounded-[22px] p-7 border"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <p className="text-[11px] font-bold uppercase tracking-widest mb-3 font-display" style={{ color: 'var(--text-3)' }}>SHAP feature impact</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest mb-3 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.shapTitle')}</p>
                 <div className="p-3 rounded-[10px] border-l-4 border-green-500 text-sm italic mb-4"
                   style={{ background: 'var(--bg-muted)', color: 'var(--text-2)' }}>
-                  {exp.summary}
+                  {shapSummary(t, tOr, exp.contributions)}
                 </div>
                 {exp.contributions.slice(0, 6).map((c, i) => (
                   <motion.div key={c.feature} className="mb-3"
                     initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                     <div className="flex justify-between text-[12px] mb-1" style={{ color: 'var(--text-2)' }}>
-                      <span>{c.feature}</span>
+                      <span>{featureLabel(tOr, c.feature)}</span>
                       <span className={c.shap_value >= 0 ? 'font-semibold text-green-600' : 'font-semibold text-red-500'}>
-                        {c.shap_value >= 0 ? '+' : ''}{Math.round(c.shap_value).toLocaleString()}
+                        {c.shap_value >= 0 ? '+' : ''}{num(Math.round(c.shap_value))}
                       </span>
                     </div>
                     <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--bg-muted)' }}>
@@ -301,14 +300,14 @@ export default function YieldPrediction() {
       <motion.div ref={tipsRef} className="rounded-[22px] p-7 border mt-6"
         style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
         initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
-        <p className="text-[11px] font-bold uppercase tracking-widest mb-4 font-display" style={{ color: 'var(--text-3)' }}>How to improve your yield</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest mb-4 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.improveTitle')}</p>
         <div className="grid grid-cols-2 gap-3">
-          {YIELD_TIPS.map((t, i) => (
+          {t('yieldPage.improve').map((tip, i) => (
             <motion.div key={i} className="flex gap-3 p-4 rounded-2xl"
               style={{ background: 'var(--bg-muted)' }}
               initial={{ opacity: 0, y: 12 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ delay: i * 0.08 }}>
-              <span className="text-xl flex-shrink-0">{t.icon}</span>
-              <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-2)' }}>{t.tip}</p>
+              <span className="text-xl flex-shrink-0">{IMPROVE_ICONS[i]}</span>
+              <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-2)' }}>{tip}</p>
             </motion.div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 # 🌾 Krishi Buddy
 
-An AI-powered farming assistant: crop recommendation, yield prediction, plant-disease detection from leaf photos, weather-based advice, and explanations of every prediction.
+An AI-powered farming assistant: crop recommendation, yield prediction, plant-disease detection from leaf photos, weather-based advice with a 5-day forecast, and explanations of every prediction. Available in **English and Hindi (हिन्दी)**.
 
 ## Features
 
@@ -9,8 +9,9 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | 🌱 Crop recommendation | Suggests the best crops (top 3) from soil N-P-K, pH, temperature, humidity and rainfall |
 | 📊 Yield prediction | Predicts yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year |
 | 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
-| 🌦️ Weather advisory | Current weather for a city plus farming advice (irrigation, spraying, frost, fungal risk) |
+| 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
+| 🗣️ Hindi / English | Every page, crop and disease name, and the weather advice can be switched to Hindi from the navbar |
 
 ## Project structure
 
@@ -19,10 +20,13 @@ Krishi_Buddy/
 ├── backend/            FastAPI server
 │   ├── main.py         app entry point (CORS, model preloading, routers)
 │   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, explain.py
+│   ├── weather_advice.py   farming advice rules (English + Hindi), forecast summaries
+│   ├── tests/          pytest unit tests (no API key needed)
 │   ├── test_api.py     smoke tests against a running server
 │   └── retrain_yield_rf.py   rebuilds the smaller yield model used for SHAP
 ├── frontend/           React (Create React App) + Tailwind CSS 3
-│   └── src/            App.jsx, api/index.js, pages/, styles/
+│   ├── scripts/        check-i18n.js (Hindi/English key parity)
+│   └── src/            App.jsx, api/index.js, i18n/ (en.js, hi.js), pages/, styles/
 ├── ml_models/          trained models loaded by the backend
 ├── ml_training/        scripts that produce ml_models/
 ├── data/               training datasets (CSV)
@@ -68,13 +72,13 @@ npm start                   # http://localhost:3000
 
 In development the frontend proxies API calls to `http://localhost:8000`, so no extra config is needed.
 
-### 3. Smoke test
-
-With the backend running:
+### 3. Tests
 
 ```bash
-cd backend
-python test_api.py
+cd backend && pytest                    # unit tests, no server or API key needed
+cd backend && python test_api.py        # smoke test against a running server
+cd frontend && npm test                 # renders every page in English and Hindi
+cd frontend && npm run check:i18n       # hi.js has every key in en.js
 ```
 
 ## Configuration
@@ -102,9 +106,13 @@ python test_api.py
 | POST | `/api/predict_yield` | Yield prediction |
 | GET | `/api/supported_crops` | Crops the yield model knows |
 | POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB) |
-| GET | `/api/weather?city=Pune` | Weather plus advisories |
+| GET | `/api/weather?city=Pune&lang=hi` | Current weather, 5-day forecast and advice. Use `lat`/`lon` instead of `city` for GPS; `lang` is `en` or `hi` |
 | POST | `/api/explain_prediction` | SHAP explanation (`model_type`: `crop` or `yield`) |
 | GET | `/health` | Health check |
+
+## Translations
+
+All UI text lives in `frontend/src/i18n/en.js` and `hi.js`; pages call `t('section.key')`. To add text, add the key to both files and run `npm run check:i18n`. Weather advice is translated on the backend in `backend/weather_advice.py`. To add another language, copy `hi.js` (e.g. to `mr.js`), register it in `src/i18n/index.js`, and add the language to `LANGS` and each template in `weather_advice.py`.
 
 ## Models and their limits
 

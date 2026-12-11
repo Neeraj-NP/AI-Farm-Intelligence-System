@@ -1,111 +1,119 @@
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
+from typing import Literal, Optional
+import asyncio
 import httpx
 import os
-from dotenv import load_dotenv
 
-load_dotenv()
+from weather_advice import advise_current, advise_forecast, summarize_forecast, public_days
+
 router = APIRouter()
 
-API_KEY = os.getenv("OPENWEATHER_API_KEY")
 BASE_URL = "https://api.openweathermap.org/data/2.5"
 
 
-def generate_advisory(weather_data: dict) -> list[str]:
-    """Generate multiple stacked farming advisories based on weather conditions."""
-    advisories = []
-    main         = weather_data.get("main", {})
-    wind         = weather_data.get("wind", {})
-    weather_main = weather_data.get("weather", [{}])[0].get("main", "").lower()
-    weather_desc = weather_data.get("weather", [{}])[0].get("description", "").lower()
+class Advisory(BaseModel):
+    type: str   # storm | rain | fungal | heat | cold | frost | dry | wind | spray | ok
+    text: str
 
-    temp       = main.get("temp", 20)
-    humidity   = main.get("humidity", 50)
-    wind_speed = wind.get("speed", 0)
 
-    # Precipitation advisories
-    if "thunderstorm" in weather_main:
-        advisories.append("Thunderstorm alert — stay indoors, secure farm equipment and cover harvested produce.")
-    elif "rain" in weather_main or "drizzle" in weather_main:
-        advisories.append("Rain expected — delay irrigation and pesticide spraying today.")
-        if humidity > 80:
-            advisories.append("Wet conditions increase fungal risk — inspect crops for early disease signs after rain.")
-
-    # Temperature advisories
-    if temp > 38:
-        advisories.append("Extreme heat ({}°C) — irrigate crops early morning or late evening to reduce water loss.".format(round(temp)))
-    elif temp > 32:
-        advisories.append("High temperature ({}°C) — increase irrigation frequency and mulch to retain soil moisture.".format(round(temp)))
-    elif temp < 5:
-        advisories.append("Frost risk ({}°C) — cover frost-sensitive crops and young seedlings tonight.".format(round(temp)))
-    elif temp < 12:
-        advisories.append("Cool temperature ({}°C) — delay transplanting of warm-season crops.".format(round(temp)))
-
-    # Humidity advisories
-    if humidity > 85 and "rain" not in weather_main:
-        advisories.append("Very high humidity ({}%) — high risk of fungal diseases like blight and mildew. Monitor leaves closely.".format(humidity))
-    elif humidity > 75 and "rain" not in weather_main:
-        advisories.append("Elevated humidity ({}%) — reduce overhead irrigation to lower disease pressure.".format(humidity))
-    elif humidity < 30:
-        advisories.append("Low humidity ({}%) — crops losing moisture rapidly. Check soil moisture and irrigate if needed.".format(humidity))
-
-    # Wind advisories
-    if wind_speed > 12:
-        advisories.append("Strong winds ({} m/s) — avoid all spraying operations. Secure crop supports and netting.".format(round(wind_speed, 1)))
-    elif wind_speed > 6:
-        advisories.append("Moderate wind ({} m/s) — spray only in early morning when wind is calmer.".format(round(wind_speed, 1)))
-    elif wind_speed < 2 and temp > 28:
-        advisories.append("Calm and hot conditions — ideal time for foliar spray if temperature allows.")
-
-    # Favorable condition
-    if not advisories:
-        advisories.append("Weather conditions are favorable for most farming activities today.")
-        if 15 <= temp <= 28 and 50 <= humidity <= 70:
-            advisories.append("Good conditions for transplanting, spraying, or harvesting operations.")
-        if wind_speed < 4:
-            advisories.append("Low wind — suitable for pesticide or fertiliser application.")
-
-    return advisories
+class ForecastDay(BaseModel):
+    date: str
+    day_label: str
+    temp_min: float
+    temp_max: float
+    humidity: int
+    rain_mm: float
+    rain_chance: int
+    wind_max: float
+    condition: str
+    description: str
 
 
 class WeatherOutput(BaseModel):
     location: str
+    country: str
     temperature: float
     humidity: float
     description: str
+    condition: str
     wind_speed: float
-    advisories: list[str]
+    advisories: list[Advisory]
+    forecast: list[ForecastDay]
+    forecast_advisories: list[Advisory]
+
+
+async def _owm(client: httpx.AsyncClient, path: str, params: dict) -> httpx.Response:
+    return await client.get(f"{BASE_URL}/{path}", params=params)
+
+
+def _raise_for(resp: httpx.Response, where: str):
+    if resp.status_code == 404:
+        raise HTTPException(status_code=404, detail=f"Location '{where}' not found.")
+    if resp.status_code == 401:
+        raise HTTPException(status_code=500, detail="OPENWEATHER_API_KEY is invalid or not yet active.")
+    if resp.status_code != 200:
+        raise HTTPException(status_code=502, detail="Weather service unavailable.")
 
 
 @router.get("/weather", response_model=WeatherOutput)
-async def get_weather(city: str = Query(..., min_length=2, max_length=100)):
-    if not API_KEY:
+async def get_weather(
+    city: Optional[str] = Query(None, min_length=2, max_length=100),
+    lat:  Optional[float] = Query(None, ge=-90, le=90),
+    lon:  Optional[float] = Query(None, ge=-180, le=180),
+    lang: Literal["en", "hi"] = "en",
+):
+    """Current weather, 5-day forecast and farming advice for a city or GPS location."""
+    api_key = os.getenv("OPENWEATHER_API_KEY")
+    if not api_key:
         raise HTTPException(status_code=500, detail="OPENWEATHER_API_KEY not set in .env")
+
+    if lat is not None and lon is not None:
+        loc, where = {"lat": lat, "lon": lon}, f"{lat},{lon}"
+    elif city and city.strip():
+        loc, where = {"q": city.strip()}, city.strip()
+    else:
+        raise HTTPException(status_code=422, detail="Provide either city or both lat and lon.")
+
+    params = {**loc, "appid": api_key, "units": "metric", "lang": lang}
 
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(
-                f"{BASE_URL}/weather",
-                params={"q": city.strip(), "appid": API_KEY, "units": "metric"}
+            current, forecast = await asyncio.gather(
+                _owm(client, "weather", params),
+                _owm(client, "forecast", params),
+                return_exceptions=True,
             )
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="Could not reach the weather service.")
 
-    if response.status_code == 404:
-        raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
-    if response.status_code == 401:
-        raise HTTPException(status_code=500, detail="OPENWEATHER_API_KEY is invalid or not yet active.")
-    if response.status_code != 200:
-        raise HTTPException(status_code=502, detail="Weather service unavailable.")
+    if isinstance(current, Exception):
+        raise HTTPException(status_code=502, detail="Could not reach the weather service.")
+    _raise_for(current, where)
+    data = current.json()
 
-    data = response.json()
-    advisories = generate_advisory(data)
+    main, wind = data.get("main", {}), data.get("wind", {})
+    w0 = (data.get("weather") or [{}])[0]
+    condition = w0.get("main", "")
+
+    # The forecast is a bonus: if it fails we still return current conditions.
+    days = []
+    if not isinstance(forecast, Exception) and forecast.status_code == 200:
+        fc = forecast.json()
+        days = summarize_forecast(fc.get("list", []),
+                                  (fc.get("city") or {}).get("timezone", data.get("timezone", 0)),
+                                  lang=lang)
 
     return WeatherOutput(
-        location=data["name"],
-        temperature=round(data["main"]["temp"], 1),
-        humidity=data["main"]["humidity"],
-        description=data["weather"][0]["description"].capitalize(),
-        wind_speed=round(data["wind"]["speed"], 1),
-        advisories=advisories
+        location=data.get("name") or where,
+        country=(data.get("sys") or {}).get("country", ""),
+        temperature=round(main.get("temp", 0), 1),
+        humidity=main.get("humidity", 0),
+        description=(w0.get("description") or "").capitalize(),
+        condition=condition,
+        wind_speed=round(wind.get("speed", 0), 1),
+        advisories=advise_current(main.get("temp", 20), main.get("humidity", 50),
+                                  wind.get("speed", 0), condition, lang),
+        forecast=public_days(days),
+        forecast_advisories=advise_forecast(days, lang),
     )

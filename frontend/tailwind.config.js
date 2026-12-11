@@ -5,8 +5,8 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                display: ['Syne', 'sans-serif'],
-                body: ['DM Sans', 'sans-serif'],
+                display: ['Syne', 'Noto Sans Devanagari', 'sans-serif'],
+                body: ['DM Sans', 'Noto Sans Devanagari', 'sans-serif'],
             },
             colors: {
                 farm: {

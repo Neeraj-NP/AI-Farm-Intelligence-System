@@ -22,7 +22,9 @@ export const detectDisease = (imageFile) => {
   return api.post('/detect_disease', formData);
 };
 
-export const getWeather = (city) => api.get('/weather', { params: { city } });
+/** Weather + 5-day forecast. Pass { city } or { lat, lon }; lang is 'en' or 'hi'. */
+export const getWeather = ({ city, lat, lon, lang = 'en' }) =>
+  api.get('/weather', { params: { city, lat, lon, lang } });
 export const explainPrediction = (modelType, features) =>
   api.post('/explain_prediction', { model_type: modelType, features });
 

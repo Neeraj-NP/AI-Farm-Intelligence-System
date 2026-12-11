@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sun, Moon, Sprout } from 'lucide-react';
+import { Sun, Moon, Sprout, Languages } from 'lucide-react';
+import { useI18n } from './i18n';
 import CropRecommendation from './pages/CropRecommendation';
 import YieldPrediction from './pages/YieldPrediction';
 import DiseaseDetection from './pages/DiseaseDetection';
@@ -11,15 +12,16 @@ import Explainability from './pages/Explainability';
 import './styles/App.css';
 
 const NAV = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/crop', label: 'Crop' },
-  { to: '/yield', label: 'Yield' },
-  { to: '/disease', label: 'Disease' },
-  { to: '/weather', label: 'Weather' },
-  { to: '/explain', label: 'Explain AI' },
+  { to: '/', key: 'home', end: true },
+  { to: '/crop', key: 'crop' },
+  { to: '/yield', key: 'yield' },
+  { to: '/disease', key: 'disease' },
+  { to: '/weather', key: 'weather' },
+  { to: '/explain', key: 'explain' },
 ];
 
 export default function App() {
+  const { t, lang, setLang } = useI18n();
   const [dark, setDark] = useState(() => {
     const s = localStorage.getItem('theme');
     return s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -46,7 +48,7 @@ export default function App() {
             className="flex items-center gap-2 font-display font-extrabold text-lg no-underline tracking-tight whitespace-nowrap"
             style={{ color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
             <Sprout size={18} strokeWidth={2.5} />
-            Krishi Buddy
+            {t('common.appName')}
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse-dot" />
           </NavLink>
 
@@ -58,13 +60,21 @@ export default function App() {
                   }`
                 }
                 style={({ isActive }) => ({ color: isActive ? undefined : 'var(--text-2)' })}>
-                {l.label}
+                {t(`common.nav.${l.key}`)}
               </NavLink>
             ))}
+            <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}
+              className="ml-2 h-[38px] px-3 flex items-center gap-1.5 justify-center rounded-[10px] border transition-all duration-200 cursor-pointer text-sm font-semibold"
+              style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-2)' }}
+              title={t('common.switchLanguage')} aria-label={t('common.switchLanguage')}>
+              <Languages size={15} strokeWidth={2} />
+              {lang === 'hi' ? 'EN' : 'हिन्दी'}
+            </button>
             <button onClick={() => setDark(d => !d)}
               className="ml-2 w-[38px] h-[38px] flex items-center justify-center rounded-[10px] border transition-all duration-200 cursor-pointer"
               style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-2)' }}
-              title={dark ? 'Light mode' : 'Dark mode'}>
+              title={dark ? t('common.lightMode') : t('common.darkMode')}
+              aria-label={dark ? t('common.lightMode') : t('common.darkMode')}>
               {dark ? <Sun size={15} strokeWidth={2} /> : <Moon size={15} strokeWidth={2} />}
             </button>
           </div>
