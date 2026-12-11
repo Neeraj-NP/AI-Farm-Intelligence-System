@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { BarChart2, TrendingUp, Info } from 'lucide-react';
+import { BarChart2, TrendingUp, Info, MapPin, Globe } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler } from 'chart.js';
 import { predictYield, explainPrediction, getSupportedCrops } from '../api';
 import { useI18n, yieldCropLabel, featureLabel, shapSummary } from '../i18n';
+import DistrictYield from './DistrictYield';
 
 Chart.register(LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler);
 
@@ -33,7 +34,7 @@ function yieldContext(predicted, crop) {
   return { key: 'near', color: '#d97706', icon: '→', pct };
 }
 
-export default function YieldPrediction() {
+function GlobalYield() {
   const { t, tOr, num } = useI18n();
   const [form, setForm] = useState(INIT);
   const [crops, setCrops] = useState([]);
@@ -124,16 +125,6 @@ export default function YieldPrediction() {
 
   return (
     <div>
-      {/* Header */}
-      <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <div className="flex items-center gap-2 mb-1">
-          <TrendingUp size={22} color="#2563eb" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('yieldPage.title')}</h1>
-        </div>
-        <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>
-          {t('yieldPage.subtitle')}
-        </p>
-      </motion.div>
 
       <div className="grid grid-cols-2 gap-6 items-start">
         {/* Form */}
@@ -312,6 +303,50 @@ export default function YieldPrediction() {
           ))}
         </div>
       </motion.div>
+    </div>
+  );
+}
+
+const TABS = [
+  { key: 'district', Icon: MapPin },
+  { key: 'global', Icon: Globe },
+];
+
+export default function YieldPrediction() {
+  const { t } = useI18n();
+  const [tab, setTab] = useState(() => {
+    try { return localStorage.getItem('yield.tab') === 'global' ? 'global' : 'district'; } catch { return 'district'; }
+  });
+  const choose = k => {
+    setTab(k);
+    try { localStorage.setItem('yield.tab', k); } catch { /* storage unavailable */ }
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <div className="flex items-center gap-2 mb-1">
+          <TrendingUp size={22} color="#2563eb" strokeWidth={2} />
+          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('yieldPage.title')}</h1>
+        </div>
+        <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>
+          {t(tab === 'district' ? 'yieldPage.subtitleDistrict' : 'yieldPage.subtitle')}
+        </p>
+      </motion.div>
+
+      <div className="flex gap-2 mb-6" role="tablist">
+        {TABS.map(({ key, Icon }) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => choose(key)}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-semibold border cursor-pointer transition-all duration-200"
+            style={tab === key ? { background: '#2563eb', borderColor: '#2563eb', color: '#fff' }
+              : { background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-2)' }}>
+            <Icon size={14} />{t(`yieldPage.tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'district' ? <DistrictYield /> : <GlobalYield />}
     </div>
   );
 }

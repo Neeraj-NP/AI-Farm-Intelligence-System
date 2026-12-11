@@ -28,6 +28,12 @@ export const getWeather = ({ city, lat, lon, lang = 'en' }) =>
 /** Latest mandi (APMC) prices in ₹/quintal. commodity is a key like 'wheat'; state is optional. */
 export const getMandiPrices = ({ commodity, state }) =>
   api.get('/mandi/prices', { params: { commodity, state } });
+/** India district yield (tonnes/hectare): options, crops grown in a district, and next-season forecast. */
+export const getDistrictYieldOptions = () => api.get('/district_yield/options');
+export const getDistrictCrops = ({ state, district }) =>
+  api.get('/district_yield/crops', { params: { state, district } });
+export const getDistrictForecast = ({ state, district, crop, season }) =>
+  api.get('/district_yield/forecast', { params: { state, district, crop, season } });
 export const explainPrediction = (modelType, features) =>
   api.post('/explain_prediction', { model_type: modelType, features });
 

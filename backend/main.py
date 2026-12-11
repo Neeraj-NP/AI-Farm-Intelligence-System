@@ -6,7 +6,7 @@ import os, logging
 
 load_dotenv()
 
-from routes import crop, yield_pred, disease, weather, explain, mandi  # noqa: E402
+from routes import crop, yield_pred, disease, weather, explain, mandi, district_yield  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -20,7 +20,8 @@ async def lifespan(app: FastAPI):
     logger.info("Loading ML models...")
     for name, loader in [("crop", crop.get_model),
                          ("yield", yield_pred.get_model),
-                         ("disease", disease.get_model)]:
+                         ("disease", disease.get_model),
+                         ("district yield", district_yield.get_model)]:
         try:
             loader()
             logger.info(f"  {name} model loaded")
@@ -65,6 +66,7 @@ app.include_router(disease.router,    prefix="/api", tags=["Disease Detection"])
 app.include_router(weather.router,    prefix="/api", tags=["Weather Advisory"])
 app.include_router(explain.router,    prefix="/api", tags=["Explainable AI"])
 app.include_router(mandi.router,      prefix="/api", tags=["Mandi Prices"])
+app.include_router(district_yield.router, prefix="/api", tags=["District Yield (India)"])
 
 
 @app.get("/")

@@ -21,6 +21,9 @@ jest.mock('./api', () => ({
   explainPrediction: jest.fn(),
   getWeather: jest.fn(),
   getMandiPrices: jest.fn(),
+  getDistrictYieldOptions: jest.fn(),
+  getDistrictCrops: jest.fn(),
+  getDistrictForecast: jest.fn(),
 }));
 
 // jsdom lacks these browser APIs used by framer-motion and the theme toggle
@@ -40,6 +43,7 @@ beforeEach(() => {
   // CRA's jest config resets mocks before each test, so set implementations here
   api.checkHealth.mockResolvedValue({ data: { status: 'healthy' } });
   api.getSupportedCrops.mockResolvedValue({ data: { crops: ['Maize', 'Rice, paddy', 'Wheat'] } });
+  api.getDistrictYieldOptions.mockResolvedValue({ data: { states: { Punjab: ['Ludhiana', 'Patiala'] }, crops: ['wheat'], last_year: 2022 } });
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -155,4 +159,50 @@ test('mandi page explains when the price service is down', async () => {
   await flush();
   expect(api.getMandiPrices).toHaveBeenCalledWith({ commodity: 'onion', state: undefined });
   expect(container.textContent).toContain(en.mandi.unavailable);
+});
+
+const FORECAST = {
+  state: 'Punjab', district: 'Ludhiana', crop: 'wheat', season: 'Rabi', unit: 't/ha',
+  last_reported: 2022, last_reported_label: '2022-23',
+  forecast: { year: 2023, label: '2023-24', yield: 4.714, low: 3.935, high: 5.294, recent_avg: 4.603 },
+  history: [
+    { year: 2020, label: '2020-21', yield: 4.97, area: 249700, production: 1241000 },
+    { year: 2021, label: '2021-22', yield: 4.275, area: 244200, production: 1044000 },
+    { year: 2022, label: '2022-23', yield: 4.591, area: 244700, production: 1123000 },
+  ],
+  state_history: [{ year: 2020, yield: 4.8 }, { year: 2021, yield: 4.3 }, { year: 2022, yield: 4.6 }],
+  national_history: [{ year: 2020, yield: 3.5 }, { year: 2021, yield: 3.5 }, { year: 2022, yield: 3.6 }],
+  comparison: { from_label: '2020-21', to_label: '2022-23', district: 4.612, state: 4.585, india: 3.609, rank: 11, districts: 23 },
+  model: { model: { median_pct_error: 9.47, within_20pct: 72.8 }, baseline_3yr_avg: { median_pct_error: 10.46 }, test_years: ['2021-22', '2022-23'] },
+};
+
+test('yield page forecasts a remembered district in Hindi and converts to quintal/acre', async () => {
+  api.getDistrictCrops.mockResolvedValue({ data: { options: [{ crop: 'wheat', season: 'Rabi', last_year: 2022, years: 25, area: 246200 }] } });
+  api.getDistrictForecast.mockResolvedValue({ data: FORECAST });
+  localStorage.setItem('dy.state', 'Punjab');
+  localStorage.setItem('dy.district', 'Ludhiana');
+  await renderAt('/yield', 'hi');
+  await flush(); await flush();
+
+  expect(api.getDistrictCrops).toHaveBeenCalledWith({ state: 'Punjab', district: 'Ludhiana' });
+  expect(api.getDistrictForecast).toHaveBeenCalledWith({ state: 'Punjab', district: 'Ludhiana', crop: 'wheat', season: 'Rabi' });
+  const text = container.textContent;
+  expect(text).toContain('गेहूँ · रबी');
+  expect(text).toContain('2023-24 के लिए अनुमानित उपज');
+  expect(text).toContain('≈ 19.1 क्विंटल प्रति एकड़');                 // 4.714 t/ha × 10 × 0.4047
+  expect(text).toContain('पंजाब के 23 ज़िलों में गेहूँ की उपज में 11वाँ स्थान');
+  expect(missingKeys()).toEqual([]);
+
+  // entering 2 acres shows the expected harvest
+  const input = container.querySelector('#dy-area');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  await act(async () => { setter.call(input, '2'); input.dispatchEvent(new Event('input', { bubbles: true })); });
+  expect(container.textContent).toContain('≈ 38.2 क्विंटल');           // 19.08 × 2
+});
+
+test('yield page global tab still shows the FAO model', async () => {
+  localStorage.setItem('yield.tab', 'global');
+  await renderAt('/yield', 'en');
+  expect(container.textContent).toContain(en.yieldPage.inputsTitle);
+  expect(api.getSupportedCrops).toHaveBeenCalled();
 });

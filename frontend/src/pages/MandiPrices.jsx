@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { IndianRupee, MapPin, TrendingUp, TrendingDown, Minus, Info, CalendarDays } from 'lucide-react';
 import { getMandiPrices } from '../api';
 import { useI18n } from '../i18n';
+import { stateLabel } from '../i18n/states';
 
 // Keys match backend/mandi_data.py COMMODITIES; grouped for the picker
 const GROUPS = [
@@ -21,19 +22,6 @@ const STATES = [
   'Odisha', 'Pondicherry', 'Punjab', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Tripura',
   'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
-// Friendlier display names (en / hi) where the feed's spelling differs or Hindi helps
-const STATE_LABEL = {
-  en: { Chattisgarh: 'Chhattisgarh', 'NCT of Delhi': 'Delhi', Pondicherry: 'Puducherry' },
-  hi: {
-    'Andhra Pradesh': 'आंध्र प्रदेश', Assam: 'असम', Bihar: 'बिहार', Chandigarh: 'चंडीगढ़', Chattisgarh: 'छत्तीसगढ़',
-    Goa: 'गोवा', Gujarat: 'गुजरात', Haryana: 'हरियाणा', 'Himachal Pradesh': 'हिमाचल प्रदेश',
-    'Jammu and Kashmir': 'जम्मू और कश्मीर', Jharkhand: 'झारखंड', Karnataka: 'कर्नाटक', Kerala: 'केरल',
-    'Madhya Pradesh': 'मध्य प्रदेश', Maharashtra: 'महाराष्ट्र', Manipur: 'मणिपुर', Meghalaya: 'मेघालय',
-    Nagaland: 'नागालैंड', 'NCT of Delhi': 'दिल्ली', Odisha: 'ओडिशा', Pondicherry: 'पुडुचेरी', Punjab: 'पंजाब',
-    Rajasthan: 'राजस्थान', 'Tamil Nadu': 'तमिलनाडु', Telangana: 'तेलंगाना', Tripura: 'त्रिपुरा',
-    'Uttar Pradesh': 'उत्तर प्रदेश', Uttarakhand: 'उत्तराखंड', 'West Bengal': 'पश्चिम बंगाल',
-  },
-};
 
 const ROWS_SHOWN = 25;
 const card = { background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' };
@@ -56,7 +44,7 @@ export default function MandiPrices() {
   const [error, setError] = useState('');
   const [showAll, setShowAll] = useState(false);
 
-  const stateName = s => (s ? (STATE_LABEL[lang]?.[s] || STATE_LABEL.en[s] || s) : t('mandi.allIndia'));
+  const stateName = s => (s ? stateLabel(s, lang) : t('mandi.allIndia'));
   const cropName = k => t(`mandi.commodities.${k}`);
   const rupees = v => `₹${num(Math.round(v))}`;
   const perKg = v => t('mandi.perKg', { value: num(v / 100, { maximumFractionDigits: 2 }) });

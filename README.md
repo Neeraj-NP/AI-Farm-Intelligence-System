@@ -7,7 +7,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | Feature | What it does |
 |---|---|
 | 🌱 Crop recommendation | Suggests the best crops (top 3) from soil N-P-K, pH, temperature, humidity and rainfall |
-| 📊 Yield prediction | Predicts yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year |
+| 📊 Yield prediction | **My district (India):** 25 years of yields for 32 crops in 730+ districts, comparison with the state and India, and a next-season forecast in t/ha and quintal/acre. **Global model:** yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year (FAO data) |
 | 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
 | 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
@@ -23,6 +23,7 @@ Krishi_Buddy/
 │   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, mandi.py, explain.py
 │   ├── weather_advice.py   farming advice rules (English + Hindi), forecast summaries
 │   ├── mandi_data.py   mandi commodity/state lists, price cleaning and summaries
+│   ├── india_yield.py  district yield data cleaning and forecast features
 │   ├── tests/          pytest unit tests (no API key needed)
 │   ├── test_api.py     smoke tests against a running server
 │   └── retrain_yield_rf.py   rebuilds the smaller yield model used for SHAP
@@ -39,7 +40,7 @@ Krishi_Buddy/
 
 - **Frontend:** React 18, Create React App, Tailwind CSS 3, React Router 6, Framer Motion, Chart.js, Axios, Lucide icons
 - **Backend:** FastAPI, scikit-learn, PyTorch / TorchVision, SHAP, httpx, pandas
-- **Models:** Random Forest (crop, yield), ResNet18 (disease)
+- **Models:** Random Forest (crop), Gradient Boosting (FAO yield, India district yield), ResNet18 (disease)
 
 ## Getting started
 
@@ -108,6 +109,9 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | POST | `/api/predict_crop` | Crop recommendation |
 | POST | `/api/predict_yield` | Yield prediction |
 | GET | `/api/supported_crops` | Crops the yield model knows |
+| GET | `/api/district_yield/options` | States and their districts for the India yield forecast |
+| GET | `/api/district_yield/crops?state=Punjab&district=Ludhiana` | Crop/season combinations with enough recent data in a district |
+| GET | `/api/district_yield/forecast?state=Punjab&district=Ludhiana&crop=wheat&season=Rabi` | Yield history, state/India comparison, district rank and next-season forecast (t/ha) with an 80% range |
 | POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB) |
 | GET | `/api/weather?city=Pune&lang=hi` | Current weather, 5-day forecast and advice. Use `lat`/`lon` instead of `city` for GPS; `lang` is `en` or `hi` |
 | GET | `/api/mandi/prices?commodity=wheat&state=Punjab` | Latest mandi prices in ₹/quintal, best price first, with a summary. `state` is optional; names as listed by `/api/mandi/options` |
@@ -134,10 +138,11 @@ Prices come from the Ministry of Agriculture's daily AGMARKNET feed on [data.gov
 | Model | Data | Notes |
 |---|---|---|
 | Crop recommendation | Kaggle crop recommendation dataset (2,200 rows, 22 crops) | ~99% test accuracy, but the dataset is small and clean, so real-field accuracy will be lower |
-| Yield prediction | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
+| District yield (India) | APY statistics (DES, Ministry of Agriculture), 1997-98 to 2022-23, 32 crops, ~308k district-season rows | Forecasts from past yields only (no weather yet). On held-out 2021-22 and 2022-23 it is typically 9.5% off, versus 10.5% for the last-3-seasons average. Cotton and coconut are left out because their units are inconsistent |
+| Yield prediction (global) | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
 | Disease detection | PlantVillage (lab photos, 38 classes) | Less reliable on field photos; doesn't cover rice, wheat, cotton or sugarcane |
 
-Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
+Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first), or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
 
 ## Deployment
 
