@@ -9,13 +9,16 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from india_yield import CROPS, KEYS, aggregates, build_features, to_model_input
+from india_yield import (CROPS, KEYS, add_weather, aggregates, build_features, season_weather,
+                         to_model_input)
 
 router = APIRouter()
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_PATH = os.path.join(BASE_DIR, "ml_models", "india_yield_model.pkl")
 HISTORY_PATH = os.path.join(BASE_DIR, "ml_models", "india_yield_history.csv.gz")
+WEATHER_PATH = os.path.join(BASE_DIR, "ml_models", "district_weather_monthly.csv.gz")
+DRY, WET = np.log(0.8), np.log(1.2)   # season rainfall 20% below / above normal
 STALE_AFTER = 3   # series whose latest report is this many years before the data's end are too old
 MIN_YEARS = 3     # seasons of history needed for a forecast
 
@@ -34,8 +37,11 @@ def get_data():
     state_agg, nat_agg = aggregates(hist)
     by_series = {k: g.sort_values("year") for k, g in hist.groupby(KEYS, sort=False)}
     states = {s: sorted(g["district"].unique().tolist()) for s, g in hist.groupby("state")}
+    weather = None
+    if os.path.exists(WEATHER_PATH):
+        weather = season_weather(pd.read_csv(WEATHER_PATH))
     return {"bundle": bundle, "hist": hist, "state_agg": state_agg, "nat_agg": nat_agg,
-            "series": by_series, "states": states}
+            "series": by_series, "states": states, "weather": weather}
 
 
 def get_model():
@@ -77,6 +83,30 @@ def district_crops(state: str = Query(...), district: str = Query(...)):
     return {"state": state, "district": district, "options": out}
 
 
+def _rainfall_insight(past: pd.DataFrame, weather, state, district, season):
+    """Season rainfall normal and how yields moved in past dry and wet seasons."""
+    if weather is None or "rain_anom" not in past:
+        return None
+    w = weather[(weather["state"] == state) & (weather["district"] == district) & (weather["season"] == season)]
+    if w.empty:
+        return None
+    p = past.dropna(subset=["rain_anom", "mean3", "_ly"])
+    change = np.exp(p["_ly"] - p["mean3"]) - 1          # yield versus the previous 3 seasons' average
+
+    def group(mask):
+        n = int(mask.sum())
+        return {"seasons": n, "avg_change_pct": round(float(change[mask].mean() * 100), 1) if n >= 2 else None}
+
+    by_year = w.set_index("year")
+    return {
+        "normal_mm": round(float(w["rain_normal"].iloc[0])),
+        "dry": group(p["rain_anom"] <= DRY),
+        "wet": group(p["rain_anom"] >= WET),
+        "by_year": [{"year": int(y), "rain_mm": round(float(r.rain)), "pct_of_normal": round(float(r.rain / r.rain_normal * 100)) if r.rain_normal > 0 else None}
+                    for y, r in by_year.sort_index().iterrows() if y <= past["year"].max()],
+    }
+
+
 def _series_avg(agg: pd.DataFrame, mask, years) -> Optional[float]:
     v = agg[mask & agg["year"].isin(years)]["yield"]
     return round(float(v.mean()), 3) if len(v) else None
@@ -110,18 +140,23 @@ def forecast(
     nxt = pd.DataFrame([{**{k: last[k] for k in KEYS}, "year": target_year, "area": last["area"],
                          "production": np.nan, "yield": np.nan}])
     feat = build_features(pd.concat([series, nxt], ignore_index=True), d["state_agg"], d["nat_agg"])
+    if d["weather"] is not None:
+        feat = add_weather(feat, d["weather"])
     row = feat[feat["year"] == target_year]
     mean3 = float(row["mean3"].iloc[0])
-    delta = float(bundle["model"].predict(to_model_input(row, bundle["categories"]))[0])
     lo_b, hi_b = bundle["bands"].get(crop, bundle["bands"]["_all"])
-    pred = float(np.exp(mean3 + delta))
-    fc = {
-        "year": target_year, "label": year_label(target_year),
-        "yield": round(pred, 3),
-        "low": round(float(np.exp(mean3 + delta + lo_b)), 3),
-        "high": round(float(np.exp(mean3 + delta + hi_b)), 3),
-        "recent_avg": round(float(np.exp(mean3)), 3),
-    }
+
+    def band(delta):
+        return {"yield": round(float(np.exp(mean3 + delta)), 3),
+                "low": round(float(np.exp(mean3 + delta + lo_b)), 3),
+                "high": round(float(np.exp(mean3 + delta + hi_b)), 3)}
+
+    # Forecast from past yields: the coming season's rain is not known yet
+    delta = float(bundle["model"].predict(to_model_input(row, bundle["categories"], bundle["features"]))[0])
+    base = band(delta)
+    pred = base["yield"]
+    fc = {"year": target_year, "label": year_label(target_year), **base,
+          "recent_avg": round(float(np.exp(mean3)), 3)}
 
     sa, na = d["state_agg"], d["nat_agg"]
     s_mask = (sa["state"] == state) & (sa["crop"] == crop) & (sa["season"] == season)
@@ -153,6 +188,7 @@ def forecast(
             "rank": rank, "districts": int(len(peer_avg)),
         },
         "model": {k: bundle["metrics"][k] for k in ("model", "baseline_3yr_avg", "test_years")},
+        "rainfall": _rainfall_insight(feat[feat["year"] < target_year], d["weather"], state, district, season),
     }
     if area_ha:
         result["production_estimate"] = {

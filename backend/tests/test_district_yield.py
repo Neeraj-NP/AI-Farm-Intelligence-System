@@ -97,3 +97,36 @@ def test_forecast(client):
 ])
 def test_forecast_errors(client, params, status):
     assert client.get("/api/district_yield/forecast", params=params).status_code == status
+
+
+# ── weather features ─────────────────────────────────────────────────────────
+def monthly(years, rain=lambda y, m: 100.0, temp=lambda y, m: 25.0):
+    return pd.DataFrame([{"state": "S", "district": "A", "year": y, "month": m,
+                          "rain_mm": rain(y, m), "temp_c": temp(y, m)}
+                         for y in years for m in range(1, 13)])
+
+
+def test_season_windows_and_anomalies():
+    # 2005 has a wet monsoon (Jun–Sep doubled); Jan–Mar 2006 are 3 °C warmer
+    w = iy.season_weather(monthly(range(2000, 2011),
+                                  rain=lambda y, m: 200.0 if (y == 2005 and 6 <= m <= 9) else 100.0,
+                                  temp=lambda y, m: 28.0 if (y == 2006 and m <= 3) else 25.0),
+                          normal_years=(2000, 2009))
+    k = w[(w.season == "Kharif")].set_index("year")
+    assert k.loc[2004, "rain"] == 500.0                       # Jun–Oct = 5 months
+    assert k.loc[2005, "rain"] == 900.0
+    assert k.loc[2005, "rain_anom"] > 0.4 and abs(k.loc[2004, "rain_anom"]) < 0.1
+    assert k.loc[2005, "monsoon_anom"] > 0.5
+    r = w[(w.season == "Rabi")].set_index("year")
+    # Rabi of crop year 2005 runs Nov 2005 – Mar 2006, so it carries the warm early 2006
+    assert r.loc[2005, "temp_anom"] > 1.0 and abs(r.loc[2004, "temp_anom"]) < 0.5
+    assert 2010 not in r.index                                # Jan–Mar 2011 missing → incomplete window
+
+
+def test_scenarios_set_rain_ratio():
+    f = pd.DataFrame({"rain_anom": [0.3], "monsoon_anom": [0.1], "temp_anom": [2.0]})
+    d = iy.scenario_weather(f, "below")
+    assert d["rain_anom"].iloc[0] == pytest.approx(np.log(0.8))
+    assert d["monsoon_anom"].iloc[0] == pytest.approx(np.log(0.8))
+    assert d["temp_anom"].iloc[0] == 0.0
+    assert f["rain_anom"].iloc[0] == 0.3                      # input untouched

@@ -35,7 +35,25 @@ NUMERIC = [
     "lag1", "mean3", "mean5", "std5", "trend", "years_since", "n_hist", "log_area1",
     "lag1_rel", "mean5_rel", "state_rel", "nat_rel", "state_trend", "nat_trend", "year",
 ]
+WEATHER = ["rain_anom", "monsoon_anom", "temp_anom"]
 FEATURES = CATEGORICAL + NUMERIC
+FEATURES_WEATHER = FEATURES + WEATHER
+
+# Months that matter for each season, as (years after the crop year, month).
+# Crop year Y runs July Y – June Y+1; "2022-2023" → Y = 2022.
+SEASON_MONTHS = {
+    "Kharif": [(0, m) for m in range(6, 11)],                        # Jun–Oct
+    "Autumn": [(0, m) for m in range(4, 9)],                         # Apr–Aug (ahu/aus rice)
+    "Winter": [(0, m) for m in range(7, 12)],                        # Jul–Nov (aman rice)
+    "Rabi": [(0, 11), (0, 12)] + [(1, m) for m in range(1, 4)],      # Nov–Mar
+    "Summer": [(1, m) for m in range(3, 7)],                         # Mar–Jun (zaid)
+    "Whole Year": [(0, m) for m in range(6, 13)] + [(1, m) for m in range(1, 6)],
+}
+MONSOON = [(0, m) for m in range(6, 10)]                             # Jun–Sep
+RAIN_PAD = 10.0   # mm added before taking ratios so dry seasons don't explode
+
+# Rainfall scenarios offered for the coming season (fraction of the district's normal)
+SCENARIOS = {"drought": 0.6, "below": 0.8, "normal": 1.0, "above": 1.2}
 
 
 def clean(raw: pd.DataFrame, min_area: float = 5.0) -> pd.DataFrame:
@@ -115,10 +133,66 @@ def build_features(hist: pd.DataFrame, state_agg: pd.DataFrame, nat_agg: pd.Data
     return df.drop(columns=["_la", "mean2", "state_l", "nat_l"])
 
 
-def to_model_input(feat: pd.DataFrame, categories: dict[str, list[str]]) -> pd.DataFrame:
+def to_model_input(feat: pd.DataFrame, categories: dict[str, list[str]], features: list[str] = FEATURES) -> pd.DataFrame:
     """Encode categoricals with fixed category lists (unknown → NaN) for HistGradientBoosting."""
-    X = feat[FEATURES].copy()
+    X = feat[features].copy()
     for c in CATEGORICAL:
         X[c] = pd.Categorical(X[c], categories=categories[c]).codes.astype(float)
         X.loc[X[c] < 0, c] = np.nan
     return X.astype(float)
+
+
+# ── weather ──────────────────────────────────────────────────────────────────
+def _window_totals(monthly: pd.DataFrame, months: list[tuple[int, int]]) -> pd.DataFrame:
+    """Sum rain and average temperature over a window, keyed by crop year."""
+    parts = []
+    for offset, m in months:
+        p = monthly[monthly["month"] == m][["state", "district", "year", "rain_mm", "temp_c"]].copy()
+        p["year"] = p["year"] - offset
+        parts.append(p)
+    w = pd.concat(parts)
+    g = w.groupby(["state", "district", "year"])
+    out = g.agg(rain=("rain_mm", "sum"), temp=("temp_c", "mean"), n=("rain_mm", "size")).reset_index()
+    return out[out["n"] == len(months)].drop(columns="n")            # complete windows only
+
+
+def season_weather(monthly: pd.DataFrame, normal_years: tuple[int, int] = (1997, 2022)) -> pd.DataFrame:
+    """Per district, season and crop year: rainfall and temperature versus the district's normal.
+
+    rain_anom / monsoon_anom are log ratios to normal (0 = normal, -0.22 ≈ 20% below);
+    temp_anom is °C above normal."""
+    lo, hi = normal_years
+    monsoon = _window_totals(monthly, MONSOON).rename(columns={"rain": "monsoon"}).drop(columns="temp")
+    mn = monsoon[monsoon["year"].between(lo, hi)].groupby(["state", "district"])["monsoon"].mean().rename("monsoon_normal")
+    monsoon = monsoon.join(mn, on=["state", "district"])
+    monsoon["monsoon_anom"] = np.log((monsoon["monsoon"] + RAIN_PAD) / (monsoon["monsoon_normal"] + RAIN_PAD))
+
+    frames = []
+    for season, months in SEASON_MONTHS.items():
+        s = _window_totals(monthly, months)
+        s["season"] = season
+        normal = s[s["year"].between(lo, hi)].groupby(["state", "district"])[["rain", "temp"]].mean()
+        s = s.join(normal.rename(columns={"rain": "rain_normal", "temp": "temp_normal"}), on=["state", "district"])
+        s["rain_anom"] = np.log((s["rain"] + RAIN_PAD) / (s["rain_normal"] + RAIN_PAD))
+        s["temp_anom"] = s["temp"] - s["temp_normal"]
+        frames.append(s)
+    out = pd.concat(frames).merge(monsoon[["state", "district", "year", "monsoon_anom"]],
+                                  on=["state", "district", "year"], how="left")
+    return out[["state", "district", "season", "year", "rain", "rain_normal", "rain_anom", "monsoon_anom", "temp_anom"]]
+
+
+def add_weather(feat: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
+    """Attach the target season's weather anomalies (NaN where unknown)."""
+    cols = ["state", "district", "season", "year"]
+    return feat.drop(columns=[c for c in WEATHER if c in feat], errors="ignore").merge(
+        weather[cols + WEATHER], on=cols, how="left")
+
+
+def scenario_weather(feat: pd.DataFrame, scenario: str) -> pd.DataFrame:
+    """Set the weather features to a what-if: rainfall at a fraction of normal, normal temperature."""
+    f = feat.copy()
+    ratio = np.log(SCENARIOS[scenario])
+    f["rain_anom"] = ratio
+    f["monsoon_anom"] = ratio
+    f["temp_anom"] = 0.0
+    return f

@@ -7,7 +7,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | Feature | What it does |
 |---|---|
 | 🌱 Crop recommendation | Suggests the best crops (top 3) from soil N-P-K, pH, temperature, humidity and rainfall |
-| 📊 Yield prediction | **My district (India):** 25 years of yields for 32 crops in 730+ districts, comparison with the state and India, and a next-season forecast in t/ha and quintal/acre. **Global model:** yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year (FAO data) |
+| 📊 Yield prediction | **My district (India):** 25 years of yields for 32 crops in 730+ districts, comparison with the state and India, a next-season forecast in t/ha and quintal/acre, and how the district's yield changed in its past dry and wet seasons (season rainfall from NASA POWER). **Global model:** yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year (FAO data) |
 | 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
 | 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
@@ -138,11 +138,11 @@ Prices come from the Ministry of Agriculture's daily AGMARKNET feed on [data.gov
 | Model | Data | Notes |
 |---|---|---|
 | Crop recommendation | Kaggle crop recommendation dataset (2,200 rows, 22 crops) | ~99% test accuracy, but the dataset is small and clean, so real-field accuracy will be lower |
-| District yield (India) | APY statistics (DES, Ministry of Agriculture), 1997-98 to 2022-23, 32 crops, ~308k district-season rows | Forecasts from past yields only (no weather yet). On held-out 2021-22 and 2022-23 it is typically 9.5% off, versus 10.5% for the last-3-seasons average. Cotton and coconut are left out because their units are inconsistent |
+| District yield (India) | APY statistics (DES, Ministry of Agriculture), 1997-98 to 2022-23, 32 crops, ~308k district-season rows | The forecast uses past yields only, because the coming season's rain is unknown. On held-out 2021-22 and 2022-23 it is typically 9.5% off, versus 10.5% for the last-3-seasons average. Rainfall is shown but not used in the forecast. A model that also uses season rainfall and temperature (NASA POWER, 1997-2024) was tested. With the real rain, it cut the error on dry seasons in the 2014 and 2015 drought years from about 15.5% to 14.7%. Before the season the rain is unknown, though, and its "what if the rain fails" answers moved yields by only 2-3%, far less than districts' own records show. Cotton and coconut are left out because their units are inconsistent |
 | Yield prediction (global) | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
 | Disease detection | PlantVillage (lab photos, 38 classes) | Less reliable on field photos; doesn't cover rice, wheat, cotton or sugarcane |
 
-Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first), or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
+Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first; run `python ml_training/fetch_district_weather.py` before it to refresh district rainfall: it geocodes districts with Open-Meteo, about 170 that cannot be found use their state's average, and downloads monthly NASA POWER weather, taking about an hour the first time), or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
 
 ## Deployment
 

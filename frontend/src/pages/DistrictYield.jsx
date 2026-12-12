@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Target, BarChart2, Info, Award } from 'lucide-react';
+import { MapPin, Target, BarChart2, Info, Award, CloudRain } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
 import { getDistrictYieldOptions, getDistrictCrops, getDistrictForecast } from '../api';
 import { useI18n } from '../i18n';
@@ -132,6 +132,7 @@ export default function DistrictYield() {
 
   const areaHa = area > 0 ? (areaUnit === 'acre' ? area * HA_PER_ACRE : +area) : 0;
   const fc = result?.forecast;
+  const rain = result?.rainfall;
   const cmp = result?.comparison;
   const cmpRows = cmp ? [
     { key: 'district', name: result.district, v: cmp.district, color: '#2563eb' },
@@ -286,6 +287,33 @@ export default function DistrictYield() {
                 )}
               </div>
             </div>
+
+            {/* Rainfall and yield */}
+            {rain && (
+              <div className="rounded-[22px] p-7 border mb-4" style={card}>
+                <p className={`${label} mb-3 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><CloudRain size={13} />{t('districtYield.rainTitle')}</p>
+                <p className="text-[13px] mb-3" style={{ color: 'var(--text-2)' }}>
+                  {t('districtYield.rainNormal', { season: seasonName(result.season), mm: num(rain.normal_mm) })}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {['dry', 'wet'].map(k => {
+                    const g = rain[k];
+                    const known = g && g.avg_change_pct !== null && g.avg_change_pct !== undefined;
+                    const up = known && g.avg_change_pct >= 0;
+                    return (
+                      <div key={k} className="p-3 rounded-xl text-[13px]" style={{ background: 'var(--bg-muted)', color: 'var(--text-1)' }}>
+                        <div className="font-semibold mb-1">{t(`districtYield.rain.${k}.title`)}</div>
+                        <div style={{ color: 'var(--text-2)' }}>
+                          {known
+                            ? t(up ? 'districtYield.rainHigher' : 'districtYield.rainLower', { n: g.seasons, pct: fmt(Math.abs(g.avg_change_pct), 0) })
+                            : t('districtYield.rainTooFew', { n: g ? g.seasons : 0 })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Trend chart */}
             <div className="rounded-[22px] p-7 border mb-4" style={card}>

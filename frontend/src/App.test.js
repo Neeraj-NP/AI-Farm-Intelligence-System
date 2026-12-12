@@ -164,7 +164,10 @@ test('mandi page explains when the price service is down', async () => {
 const FORECAST = {
   state: 'Punjab', district: 'Ludhiana', crop: 'wheat', season: 'Rabi', unit: 't/ha',
   last_reported: 2022, last_reported_label: '2022-23',
-  forecast: { year: 2023, label: '2023-24', yield: 4.714, low: 3.935, high: 5.294, recent_avg: 4.603 },
+  forecast: {
+    year: 2023, label: '2023-24', yield: 4.714, low: 3.935, high: 5.294, recent_avg: 4.603,
+  },
+  rainfall: { normal_mm: 95, dry: { seasons: 6, avg_change_pct: -4.2 }, wet: { seasons: 1, avg_change_pct: null }, by_year: [] },
   history: [
     { year: 2020, label: '2020-21', yield: 4.97, area: 249700, production: 1241000 },
     { year: 2021, label: '2021-22', yield: 4.275, area: 244200, production: 1044000 },
@@ -191,13 +194,15 @@ test('yield page forecasts a remembered district in Hindi and converts to quinta
   expect(text).toContain('2023-24 के लिए अनुमानित उपज');
   expect(text).toContain('≈ 19.1 क्विंटल प्रति एकड़');                 // 4.714 t/ha × 10 × 0.4047
   expect(text).toContain('पंजाब के 23 ज़िलों में गेहूँ की उपज में 11वाँ स्थान');
+  expect(text).toContain('ऐसे 6 सीज़न में उपज पिछले 3 सीज़न से औसतन 4% कम रही');
+  expect(text).toContain('ऐसे सिर्फ़ 1 सीज़न दर्ज हैं');
   expect(missingKeys()).toEqual([]);
 
   // entering 2 acres shows the expected harvest
   const input = container.querySelector('#dy-area');
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
   await act(async () => { setter.call(input, '2'); input.dispatchEvent(new Event('input', { bubbles: true })); });
-  expect(container.textContent).toContain('≈ 38.2 क्विंटल');           // 19.08 × 2
+  expect(container.textContent).toContain('≈ 38.2 क्विंटल');           // 19.08 quintal/acre × 2
 });
 
 test('yield page global tab still shows the FAO model', async () => {
