@@ -1,0 +1,135 @@
+crop,disease,train,val,test,sources
+apple,black rot,65,9,7,plantseg:81
+apple,healthy,73,9,9,PlantDoc-Dataset:91
+apple,mosaic virus,72,9,8,plantseg:89
+apple,rust,180,22,23,plantseg:136; PlantDoc-Dataset:89
+apple,scab,268,33,34,plantseg:249; PlantDoc-Dataset:86
+banana,anthracnose,54,8,6,plantseg:68
+banana,black leaf streak,121,14,15,plantseg:150
+banana,bract mosaic virus,319,40,40,Multicrop:399
+banana,bunchy top,108,13,14,plantseg:135
+banana,cigar end rot,44,6,5,plantseg:55
+banana,cordana,462,58,57,Multicrop:540; plantseg:37
+banana,healthy,863,108,108,Multicrop:1079
+banana,insect pest,550,69,69,Multicrop:688
+banana,moko,356,44,45,Multicrop:445
+banana,panama,933,117,116,Multicrop:1105; plantseg:61
+banana,pestalotiopsis,447,56,56,Multicrop:559
+banana,sigatoka,1084,135,136,Multicrop:1355
+banana,yb sigatoka,2225,278,278,Multicrop:2781
+bean,halo blight,38,5,4,plantseg:47
+bean,mosaic virus,46,6,5,plantseg:57
+bean,rust,91,11,12,plantseg:114
+blackgram,anthracnose,184,23,23,blackgram:230
+blackgram,healthy,177,22,22,blackgram:221
+blackgram,leaf crinkle,122,15,15,blackgram:152
+blackgram,powdery mildew,144,18,18,blackgram:180
+blackgram,yellow mosaic,179,22,23,blackgram:224
+brinjal,cercospora leaf spot,46,6,5,plantseg:57
+brinjal,phomopsis fruit rot,33,4,4,plantseg:41
+cabbage,alternaria leaf spot,41,6,4,plantseg:51
+cabbage,black rot,89,11,11,plantseg:111
+cabbage,downy mildew,60,7,8,plantseg:75
+capsicum,bacterial spot,894,111,112,PlantVillageDataset:997; PlantDoc-Dataset:68; plantseg:52
+capsicum,blossom end rot,79,9,10,plantseg:98
+capsicum,healthy,1231,154,154,PlantVillageDataset:1478; PlantDoc-Dataset:61
+cauliflower,bacterial spot rot,132,16,17,Multicrop:165
+cauliflower,black rot,74,9,9,Multicrop:92
+cauliflower,downy mildew,123,15,16,Multicrop:154
+cauliflower,healthy,165,20,21,Multicrop:206
+chilli,anthracnose,156,19,20,Multicrop:195
+chilli,healthy,408,51,51,Multicrop:510
+chilli,leaf curl,54,6,7,Multicrop:67
+chilli,leaf spot,51,6,7,Multicrop:64
+chilli,whitefly,67,8,9,Multicrop:84
+chilli,yellowing,50,6,6,Multicrop:62
+citrus,canker,307,39,39,plantseg:385
+citrus,greening disease,106,13,14,plantseg:133
+coffee,berry blotch,65,8,8,plantseg:81
+coffee,leaf rust,122,15,16,plantseg:153
+cotton,bacterial blight,495,90,97,CottonLeafDisease:432; SAR-CLD-2024:250
+cotton,fusarium wilt,270,59,66,CottonLeafDisease:395
+cotton,healthy,447,95,95,CottonLeafDisease:385; SAR-CLD-2024:252
+cotton,herbicide growth damage,196,46,38,SAR-CLD-2024:280
+cotton,jassids,158,42,25,SAR-CLD-2024:225
+cotton,leaf curl virus,552,141,117,SAR-CLD-2024:431; CottonLeafDisease:379
+cotton,leaf reddening,399,89,90,SAR-CLD-2024:578
+cotton,leaf variegation,78,20,18,SAR-CLD-2024:116
+cucumber,angular leaf spot,144,18,19,plantseg:181
+cucumber,bacterial wilt,84,11,10,plantseg:105
+cucumber,powdery mildew,144,17,19,plantseg:180
+garlic,leaf blight,73,10,8,plantseg:91
+garlic,rust,84,10,11,plantseg:105
+grape,black rot,142,18,18,plantseg:115; PlantDoc-Dataset:63
+grape,downy mildew,222,27,28,plantseg:277
+grape,healthy,55,7,7,PlantDoc-Dataset:69
+grape,leaf spot,67,8,8,plantseg:83
+grape,leafroll disease,57,8,6,plantseg:71
+groundnut,early leaf spot,968,121,121,Multicrop:1210
+groundnut,healthy,325,40,41,Multicrop:406
+groundnut,late leaf spot,1586,198,199,Multicrop:1983
+groundnut,nutrition deficiency,1328,166,166,Multicrop:1660
+groundnut,rust,2546,317,319,Multicrop:3182
+maize,common rust,216,27,27,plantseg:155; PlantDoc-Dataset:115
+maize,gray leaf spot,127,15,16,plantseg:92; PlantDoc-Dataset:66
+maize,northern leaf blight,244,30,31,PlantDoc-Dataset:188; plantseg:117
+maize,smut,162,20,20,plantseg:202
+potato,early blight,979,122,123,PlantVillageDataset:1000; PlantDoc-Dataset:113; plantseg:111
+potato,healthy,122,15,15,PlantVillageDataset:152
+potato,late blight,955,119,120,PlantVillageDataset:1000; plantseg:100; PlantDoc-Dataset:94
+radish,black leaf spot,413,52,52,Multicrop:517
+radish,downy mildew,465,58,58,Multicrop:581
+radish,flea beetle,370,46,47,Multicrop:463
+radish,healthy,478,60,60,Multicrop:598
+radish,mosaic,437,55,55,Multicrop:547
+rice,bacterial blight,373,46,47,paddy-disease-classification:466
+rice,bacterial leaf streak,293,37,37,paddy-disease-classification:367
+rice,bacterial panicle blight,269,33,34,paddy-disease-classification:336
+rice,blast,2089,346,329,paddy-disease-classification:1705; TopAgriIndia:977; plantseg:82
+rice,brown spot,1164,190,196,paddy-disease-classification:937; TopAgriIndia:613
+rice,dead heart,1130,141,142,paddy-disease-classification:1413
+rice,downy mildew,488,61,61,paddy-disease-classification:610
+rice,healthy,2456,392,382,paddy-disease-classification:1742; TopAgriIndia:1488
+rice,hispa,1245,155,156,paddy-disease-classification:1556
+rice,neck blast,714,132,154,TopAgriIndia:1000
+rice,sheath blight,56,8,7,plantseg:71
+rice,tungro,857,107,107,paddy-disease-classification:1071
+soybean,bacterial blight,62,7,8,plantseg:77
+soybean,brown spot,34,4,4,plantseg:42
+soybean,downy mildew,98,13,12,plantseg:123
+soybean,frog eye leaf spot,155,20,19,plantseg:194
+soybean,healthy,52,6,7,PlantDoc-Dataset:65
+soybean,mosaic,88,12,10,plantseg:110
+soybean,rust,81,10,11,plantseg:102
+sugarcane,bacterial blight,73,15,12,TopAgriIndia:100
+sugarcane,healthy,412,87,77,SugarcaneMaharashtra:476; TopAgriIndia:100
+sugarcane,mosaic,282,54,40,SugarcaneMaharashtra:376
+sugarcane,red rot,432,91,95,SugarcaneMaharashtra:518; TopAgriIndia:100
+sugarcane,rust,315,68,64,SugarcaneMaharashtra:447
+sugarcane,yellow leaf,344,72,78,SugarcaneMaharashtra:494
+tomato,bacterial spot,1866,233,234,PlantVillageDataset:2127; plantseg:103; PlantDoc-Dataset:103
+tomato,early blight,988,122,124,PlantVillageDataset:1000; plantseg:153; PlantDoc-Dataset:81
+tomato,healthy,1317,165,165,PlantVillageDataset:1585; PlantDoc-Dataset:62
+tomato,late blight,1724,215,217,PlantVillageDataset:1901; plantseg:152; PlantDoc-Dataset:103
+tomato,leaf mold,952,119,120,PlantVillageDataset:952; plantseg:149; PlantDoc-Dataset:90
+tomato,mosaic virus,391,49,49,PlantVillageDataset:373; plantseg:62; PlantDoc-Dataset:54
+tomato,septoria leaf spot,1614,202,201,PlantVillageDataset:1771; PlantDoc-Dataset:140; plantseg:106
+tomato,spider mites,1341,167,168,PlantVillageDataset:1676
+tomato,target spot,1123,140,141,PlantVillageDataset:1404
+tomato,yellow leaf curl virus,2687,336,337,PlantVillageDataset:3208; plantseg:78; PlantDoc-Dataset:74
+wheat,aphid,611,122,145,WheatPlantDiseases:878
+wheat,black chaff,87,13,10,plantseg:110
+wheat,blast,427,80,86,WheatPlantDiseases:593
+wheat,common root rot,400,90,94,WheatPlantDiseases:584
+wheat,head scab,810,46,55,WheatPlantDiseases:645; plantseg:266
+wheat,healthy,1387,116,103,WheatPlantDiseases:1036; TopAgriIndia:570
+wheat,leaf blight,518,116,108,WheatPlantDiseases:742
+wheat,leaf rust,1427,71,66,WheatPlantDiseases:1216; TopAgriIndia:224; plantseg:124
+wheat,mite,535,123,113,WheatPlantDiseases:771
+wheat,powdery mildew,1284,45,56,WheatPlantDiseases:1131; plantseg:254
+wheat,septoria,398,81,62,WheatPlantDiseases:349; plantseg:192
+wheat,smut,660,21,22,WheatPlantDiseases:528; plantseg:175
+wheat,stem fly,122,28,22,WheatPlantDiseases:172
+wheat,stem rust,399,77,82,WheatPlantDiseases:432; plantseg:126
+wheat,tan spot,499,111,101,WheatPlantDiseases:711
+wheat,yellow rust,2184,195,215,WheatPlantDiseases:1351; TopAgriIndia:924; plantseg:319

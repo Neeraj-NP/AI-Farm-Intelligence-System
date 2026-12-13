@@ -1,0 +1,27 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+build/
+dist/
+
+# Secrets / local config
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large downloaded datasets (re-downloaded by the training scripts)
+data/raw/
+
+# Kaggle run logs
+ml_training/kaggle_disease/last_run.log
+ml_training/kaggle_disease/runner.out

@@ -1,0 +1,735 @@
+state,district,lat,lon,source
+Andhra Pradesh,Alluri Sitharama Raju,16.2829,80.524,state-average
+Andhra Pradesh,Anakapalli,16.2829,80.524,state-average
+Andhra Pradesh,Ananthapuramu,16.2829,80.524,state-average
+Andhra Pradesh,Annamayya,16.2829,80.524,state-average
+Andhra Pradesh,Bapatla,15.9042,80.4674,geocoded:PPL
+Andhra Pradesh,Chittoor,13.2106,79.0956,geocoded:PPLA2
+Andhra Pradesh,Dr. B.R. Ambedkar Konaseema,16.2829,80.524,state-average
+Andhra Pradesh,East Godavari,18.9722,78.6274,geocoded:ISL
+Andhra Pradesh,Eluru,16.7131,81.1044,geocoded:PPLA2
+Andhra Pradesh,Guntur,16.2997,80.4573,geocoded:PPL
+Andhra Pradesh,Kakinada,16.9604,82.2381,geocoded:PPL
+Andhra Pradesh,Krishna,16.2829,80.524,state-average
+Andhra Pradesh,Kurnool,15.8289,78.036,geocoded:PPL
+Andhra Pradesh,Nandyal,15.478,78.4836,geocoded:PPL
+Andhra Pradesh,Ntr,16.2829,80.524,state-average
+Andhra Pradesh,Palnadu,16.2829,80.524,state-average
+Andhra Pradesh,Parvathipuram Manyam,16.2829,80.524,state-average
+Andhra Pradesh,Prakasam,16.2829,80.524,state-average
+Andhra Pradesh,Sri Potti Sriramulu Nellore,16.2829,80.524,state-average
+Andhra Pradesh,Sri Sathya Sai,14.1486,77.791,geocoded:AIRP
+Andhra Pradesh,Srikakulam,18.2989,83.8975,geocoded:PPL
+Andhra Pradesh,Tirupati,13.6355,79.4199,geocoded:PPL
+Andhra Pradesh,Visakhapatnam,17.6801,83.2016,geocoded:PPLA2
+Andhra Pradesh,Vizianagaram,18.1169,83.4115,geocoded:PPLA2
+Andhra Pradesh,West Godavari,16.7131,81.1044,geocoded:PPLA2
+Andhra Pradesh,Y.S.R. Kadapa,16.2829,80.524,state-average
+Arunachal Pradesh,Anjaw,27.3641,94.2117,state-average
+Arunachal Pradesh,Changlang,27.1318,95.7349,geocoded:PPL
+Arunachal Pradesh,Dibang Valley,27.3641,94.2117,state-average
+Arunachal Pradesh,East Kameng,26.9796,92.413,geocoded:PPL
+Arunachal Pradesh,East Siang,27.3641,94.2117,state-average
+Arunachal Pradesh,Kamle,27.3641,94.2117,state-average
+Arunachal Pradesh,Kra Daadi,27.3641,94.2117,state-average
+Arunachal Pradesh,Kurung Kumey,27.3641,94.2117,state-average
+Arunachal Pradesh,Leparada,27.3641,94.2117,state-average
+Arunachal Pradesh,Lohit,27.3641,94.2117,state-average
+Arunachal Pradesh,Longding,26.8841,95.3195,geocoded:PPL
+Arunachal Pradesh,Lower Dibang Valley,27.3641,94.2117,state-average
+Arunachal Pradesh,Lower Siang,27.3641,94.2117,state-average
+Arunachal Pradesh,Lower Subansiri,27.3641,94.2117,state-average
+Arunachal Pradesh,Namsai,27.669,95.864,geocoded:PPLA2
+Arunachal Pradesh,Pakke Kessang,27.3641,94.2117,state-average
+Arunachal Pradesh,Papum Pare,27.3641,94.2117,state-average
+Arunachal Pradesh,Shi Yomi,28.53,94.3732,geocoded:PPL
+Arunachal Pradesh,Siang,27.3641,94.2117,state-average
+Arunachal Pradesh,Tawang,27.5742,91.795,geocoded:PPL
+Arunachal Pradesh,Tirap,27.1641,95.7813,geocoded:PPL
+Arunachal Pradesh,Upper Siang,27.3641,94.2117,state-average
+Arunachal Pradesh,Upper Subansiri,27.3641,94.2117,state-average
+Arunachal Pradesh,West Kameng,26.9796,92.413,geocoded:PPL
+Arunachal Pradesh,West Siang,27.3641,94.2117,state-average
+Assam,Baksa,26.5837,92.6878,state-average
+Assam,Barpeta,26.3229,91.0063,geocoded:PPL
+Assam,Biswanath,26.7258,93.1466,geocoded:PPLA2
+Assam,Bongaigaon,26.477,90.5582,geocoded:PPL
+Assam,Cachar,26.5837,92.6878,state-average
+Assam,Charaideo,26.5837,92.6878,state-average
+Assam,Chirang,26.5837,92.6878,state-average
+Assam,Darrang,26.6333,92.8,geocoded:PPL
+Assam,Dhemaji,27.4833,94.5833,geocoded:PPL
+Assam,Dhubri,26.0186,89.9856,geocoded:PPL
+Assam,Dibrugarh,27.4799,94.9084,geocoded:PPLA2
+Assam,Dima Hasao,26.5837,92.6878,state-average
+Assam,Goalpara,26.1767,90.6263,geocoded:PPL
+Assam,Golaghat,26.5117,93.9595,geocoded:PPL
+Assam,Hailakandi,24.6839,92.561,geocoded:PPL
+Assam,Hojai,26.0028,92.856,geocoded:PPLA2
+Assam,Jorhat,26.7575,94.2031,geocoded:PPL
+Assam,Kamrup,26.5837,92.6878,state-average
+Assam,Kamrup Metro,26.5837,92.6878,state-average
+Assam,Karbi Anglong,26.5837,92.6878,state-average
+Assam,Kokrajhar,26.4011,90.2729,geocoded:PPL
+Assam,Lakhimpur,27.2352,94.1036,geocoded:PPL
+Assam,Majuli,26.95,94.1667,geocoded:PPL
+Assam,Marigaon,26.5837,92.6878,state-average
+Assam,Nagaon,26.35,92.6667,geocoded:PPLA2
+Assam,Nalbari,26.4394,91.4404,geocoded:PPL
+Assam,Sivasagar,26.5837,92.6878,state-average
+Assam,Sonitpur,26.782,92.4491,geocoded:PPL
+Assam,South Salmara Mancachar,26.5837,92.6878,state-average
+Assam,Sribhumi,26.5837,92.6878,state-average
+Assam,Tinsukia,27.489,95.3599,geocoded:PPL
+Assam,Udalguri,26.7537,92.1022,geocoded:PPL
+Assam,West Karbi Anglong,26.5837,92.6878,state-average
+Bihar,Araria,26.1493,87.5132,geocoded:PPL
+Bihar,Arwal,25.2428,84.6657,geocoded:PPL
+Bihar,Aurangabad,24.752,84.3742,geocoded:PPL
+Bihar,Banka,24.8809,86.9226,geocoded:PPL
+Bihar,Begusarai,25.4185,86.1339,geocoded:PPLA2
+Bihar,Bhagalpur,25.2445,86.9718,geocoded:PPL
+Bihar,Bhojpur,25.6069,85.8517,state-average
+Bihar,Buxar,25.5755,83.9804,geocoded:PPL
+Bihar,Darbhanga,26.1522,85.8971,geocoded:PPL
+Bihar,Gaya,24.7969,85.0038,geocoded:PPL
+Bihar,Gopalganj,26.4673,84.4404,geocoded:PPL
+Bihar,Jamui,24.9261,86.2253,geocoded:PPL
+Bihar,Jehanabad,25.2137,84.9871,geocoded:PPL
+Bihar,Kaimur (Bhabua),25.6069,85.8517,state-average
+Bihar,Katihar,25.5385,87.5704,geocoded:PPL
+Bihar,Khagaria,25.5022,86.4671,geocoded:PPL
+Bihar,Kishanganj,26.1022,87.9553,geocoded:PPL
+Bihar,Lakhisarai,25.6069,85.8517,state-average
+Bihar,Madhepura,25.9213,86.7927,geocoded:PPL
+Bihar,Madhubani,26.3537,86.0717,geocoded:PPL
+Bihar,Munger,25.3746,86.4745,geocoded:PPL
+Bihar,Muzaffarpur,26.1226,85.3906,geocoded:PPL
+Bihar,Nalanda,25.6069,85.8517,state-average
+Bihar,Nawada,24.8867,85.5436,geocoded:PPL
+Bihar,Pashchim Champaran,25.6069,85.8517,state-average
+Bihar,Patna,25.5941,85.1356,geocoded:PPLA
+Bihar,Purbi Champaran,25.6069,85.8517,state-average
+Bihar,Purnia,25.7789,87.4742,geocoded:PPLA2
+Bihar,Rohtas,24.6298,83.92,geocoded:PPL
+Bihar,Saharsa,25.875,86.5961,geocoded:PPL
+Bihar,Samastipur,25.8622,85.7795,geocoded:PPL
+Bihar,Saran,24.4835,86.3096,geocoded:PPL
+Bihar,Sheikhpura,25.1399,85.841,geocoded:PPL
+Bihar,Sheohar,26.5139,85.2934,geocoded:PPL
+Bihar,Sitamarhi,26.5936,85.4906,geocoded:PPL
+Bihar,Siwan,26.221,84.3561,geocoded:PPL
+Bihar,Supaul,26.1153,86.5951,geocoded:PPL
+Bihar,Vaishali,25.992,85.0816,geocoded:PPLL
+Chandigarh,Chandigarh,30.7363,76.7884,geocoded:PPLA
+Chhattisgarh,Balod,20.7308,81.2058,geocoded:PPLA2
+Chhattisgarh,Balodabazar-Bhatapara,21.2233,82.1472,state-average
+Chhattisgarh,Balrampur-Ramanujganj,21.2233,82.1472,state-average
+Chhattisgarh,Bastar,19.2031,81.9296,geocoded:PPL
+Chhattisgarh,Bemetara,21.7156,81.5342,geocoded:PPLA2
+Chhattisgarh,Bijapur,18.7939,80.816,geocoded:PPL
+Chhattisgarh,Bilaspur,22.08,82.1554,geocoded:PPL
+Chhattisgarh,Dakshin Bastar Dantewada,21.2233,82.1472,state-average
+Chhattisgarh,Dhamtari,20.7072,81.5487,geocoded:PPL
+Chhattisgarh,Durg,21.1915,81.2762,geocoded:PPL
+Chhattisgarh,Gariyaband,21.2233,82.1472,state-average
+Chhattisgarh,Gaurela-Pendra-Marwahi,21.2233,82.1472,state-average
+Chhattisgarh,Janjgir-Champa,21.2233,82.1472,state-average
+Chhattisgarh,Jashpur,22.8878,84.1386,geocoded:PPL
+Chhattisgarh,Kabeerdham,21.2233,82.1472,state-average
+Chhattisgarh,Khairagarh-Chhuikhadan-Gandai,21.2233,82.1472,state-average
+Chhattisgarh,Kondagaon,19.5908,81.664,geocoded:PPLA2
+Chhattisgarh,Korba,22.3458,82.6963,geocoded:PPL
+Chhattisgarh,Korea,23.15,83.9667,geocoded:PPL
+Chhattisgarh,Mahasamund,21.1074,82.0948,geocoded:PPL
+Chhattisgarh,Manendragarh-Chirmiri-Bharatpur(M C B),21.2233,82.1472,state-average
+Chhattisgarh,Mohla-Manpur-Ambagarh Chouki,21.2233,82.1472,state-average
+Chhattisgarh,Mungeli,22.0657,81.6854,geocoded:PPLA2
+Chhattisgarh,Narayanpur,19.7179,81.2444,geocoded:PPL
+Chhattisgarh,Raigarh,21.8976,83.3966,geocoded:PPL
+Chhattisgarh,Raipur,21.2333,81.6333,geocoded:PPLA
+Chhattisgarh,Rajnandgaon,21.2233,82.1472,state-average
+Chhattisgarh,Sakti,22.0266,82.9609,geocoded:PPL
+Chhattisgarh,Sarangarh-Bilaigarh,21.2233,82.1472,state-average
+Chhattisgarh,Sukma,18.3901,81.6594,geocoded:PPLA2
+Chhattisgarh,Surajpur,23.2135,82.8684,geocoded:PPLA2
+Chhattisgarh,Surguja,22.418,82.4699,geocoded:PPL
+Chhattisgarh,Uttar Bastar Kanker,21.2233,82.1472,state-average
+Gujarat,Ahmedabad,23.0258,72.5873,geocoded:PPL
+Gujarat,Amreli,21.5998,71.2117,geocoded:PPLA2
+Gujarat,Anand,22.5525,72.9552,geocoded:PPLA2
+Gujarat,Arvalli,22.2066,71.9954,state-average
+Gujarat,Banas Kantha,22.2066,71.9954,state-average
+Gujarat,Bharuch,21.6948,72.9805,geocoded:PPL
+Gujarat,Bhavnagar,21.7629,72.1533,geocoded:PPL
+Gujarat,Botad,22.1692,71.6667,geocoded:PPLA2
+Gujarat,Chhotaudepur,22.2066,71.9954,state-average
+Gujarat,Dahod,22.2066,71.9954,state-average
+Gujarat,Dangs,22.2066,71.9954,state-average
+Gujarat,Devbhumi Dwarka,22.2066,71.9954,state-average
+Gujarat,Gandhinagar,23.2167,72.6833,geocoded:PPLA
+Gujarat,Gir Somnath,22.2066,71.9954,state-average
+Gujarat,Jamnagar,22.4729,70.0667,geocoded:PPL
+Gujarat,Junagadh,21.5197,70.4598,geocoded:PPL
+Gujarat,Kachchh,22.2066,71.9954,state-average
+Gujarat,Kheda,22.7522,72.6853,geocoded:PPL
+Gujarat,Mahesana,23.5986,72.3847,geocoded:PPL
+Gujarat,Mahisagar,22.2066,71.9954,state-average
+Gujarat,Morbi,22.2066,71.9954,state-average
+Gujarat,Narmada,22.2066,71.9954,state-average
+Gujarat,Navsari,20.9424,72.9247,geocoded:PPLA2
+Gujarat,Panch Mahals,22.2066,71.9954,state-average
+Gujarat,Patan,23.8507,72.1296,geocoded:PPL
+Gujarat,Porbandar,21.6422,69.6093,geocoded:PPL
+Gujarat,Rajkot,22.2916,70.7932,geocoded:PPL
+Gujarat,Sabar Kantha,22.2066,71.9954,state-average
+Gujarat,Surat,21.1959,72.8302,geocoded:PPLA2
+Gujarat,Surendranagar,22.7271,71.6486,geocoded:PPL
+Gujarat,Tapi,22.2066,71.9954,state-average
+Gujarat,Vadodara,22.2994,73.2081,geocoded:PPL
+Gujarat,Valsad,20.6101,72.9343,geocoded:PPLA2
+Haryana,Ambala,30.361,76.7978,geocoded:PPL
+Haryana,Bhiwani,28.793,76.1397,geocoded:PPL
+Haryana,Charkhi Dadri,28.5917,76.2716,geocoded:PPLA2
+Haryana,Faridabad,28.4112,77.3132,geocoded:PPLA2
+Haryana,Fatehabad,29.5152,75.4555,geocoded:PPL
+Haryana,Gurugram,28.4601,77.0263,geocoded:PPLA2
+Haryana,Hisar,29.1539,75.7229,geocoded:PPL
+Haryana,Jhajjar,28.6063,76.6565,geocoded:PPL
+Haryana,Jind,29.3158,76.315,geocoded:PPL
+Haryana,Kaithal,29.8015,76.3996,geocoded:PPL
+Haryana,Karnal,29.692,76.9845,geocoded:PPL
+Haryana,Kurukshetra,29.9657,76.837,geocoded:PPL
+Haryana,Mahendragarh,28.2694,76.1525,geocoded:PPL
+Haryana,Nuh,28.103,77.0014,geocoded:PPL
+Haryana,Palwal,28.1447,77.3255,geocoded:PPL
+Haryana,Panchkula,30.6946,76.8504,geocoded:PPLA2
+Haryana,Panipat,29.3875,76.9682,geocoded:PPL
+Haryana,Rewari,28.199,76.6183,geocoded:PPL
+Haryana,Rohtak,28.8945,76.5892,geocoded:PPL
+Haryana,Sirsa,29.5349,75.029,geocoded:PPL
+Haryana,Sonipat,28.9948,77.0194,geocoded:PPL
+Haryana,Yamunanagar,30.128,77.2837,geocoded:PPL
+Himachal Pradesh,Bilaspur,31.3303,76.7566,geocoded:PPL
+Himachal Pradesh,Chamba,32.5553,76.1265,geocoded:PPL
+Himachal Pradesh,Hamirpur,31.6841,76.5251,geocoded:PPL
+Himachal Pradesh,Kangra,32.0914,76.2627,geocoded:PPL
+Himachal Pradesh,Kinnaur,31.521,78.3628,geocoded:MT
+Himachal Pradesh,Kullu,31.9584,77.1082,geocoded:PPL
+Himachal Pradesh,Lahaul And Spiti,31.6331,76.8619,state-average
+Himachal Pradesh,Mandi,31.7119,76.9327,geocoded:PPL
+Himachal Pradesh,Shimla,31.1044,77.1666,geocoded:PPLA
+Himachal Pradesh,Sirmaur,31.6331,76.8619,state-average
+Himachal Pradesh,Solan,30.9091,77.1087,geocoded:PPL
+Himachal Pradesh,Una,31.4649,76.2691,geocoded:PPL
+Jammu And Kashmir,Anantnag,33.7307,75.1542,geocoded:PPL
+Jammu And Kashmir,Bandipora,33.4314,74.952,state-average
+Jammu And Kashmir,Baramulla,33.4314,74.952,state-average
+Jammu And Kashmir,Budgam,33.4314,74.952,state-average
+Jammu And Kashmir,Doda,33.1492,75.5475,geocoded:PPL
+Jammu And Kashmir,Ganderbal,34.2262,74.7748,geocoded:PPL
+Jammu And Kashmir,Jammu,32.7353,74.8617,geocoded:PPLA
+Jammu And Kashmir,Kathua,32.3694,75.5254,geocoded:PPL
+Jammu And Kashmir,Kishtwar,33.3135,75.7673,geocoded:PPL
+Jammu And Kashmir,Kulgam,33.6446,75.0192,geocoded:PPL
+Jammu And Kashmir,Kupwara,34.5286,74.264,geocoded:PPL
+Jammu And Kashmir,Poonch,33.7703,74.0925,geocoded:PPL
+Jammu And Kashmir,Pulwama,33.874,74.8996,geocoded:PPL
+Jammu And Kashmir,Rajouri,33.3779,74.3152,geocoded:AIRP
+Jammu And Kashmir,Ramban,33.2428,75.2351,geocoded:PPL
+Jammu And Kashmir,Reasi,33.0812,74.8324,geocoded:PPL
+Jammu And Kashmir,Samba,32.5624,75.1199,geocoded:PPL
+Jammu And Kashmir,Shopian,33.7172,74.8341,geocoded:PPL
+Jammu And Kashmir,Srinagar,34.0856,74.8056,geocoded:PPLA
+Jammu And Kashmir,Udhampur,32.9243,75.1357,geocoded:PPL
+Jharkhand,Bokaro,23.6693,86.1516,geocoded:PPLA2
+Jharkhand,Chatra,24.2064,84.8708,geocoded:PPL
+Jharkhand,Deoghar,24.4898,86.699,geocoded:PPLA3
+Jharkhand,Dhanbad,23.7976,86.4299,geocoded:PPLA2
+Jharkhand,Dumka,24.2678,87.2486,geocoded:PPL
+Jharkhand,East Singhbum,23.8375,85.7385,state-average
+Jharkhand,Garhwa,24.16,83.8076,geocoded:PPL
+Jharkhand,Giridih,24.1862,86.3088,geocoded:PPL
+Jharkhand,Godda,24.827,87.2125,geocoded:PPL
+Jharkhand,Gumla,23.0427,84.5443,geocoded:PPL
+Jharkhand,Hazaribagh,23.9924,85.3616,geocoded:PPL
+Jharkhand,Jamtara,23.963,86.8029,geocoded:PPL
+Jharkhand,Khunti,23.076,85.2782,geocoded:PPL
+Jharkhand,Koderma,23.8375,85.7385,state-average
+Jharkhand,Latehar,23.7442,84.4998,geocoded:PPL
+Jharkhand,Lohardaga,23.4331,84.6799,geocoded:PPL
+Jharkhand,Pakur,24.6392,87.8424,geocoded:PPL
+Jharkhand,Palamu,23.8294,85.9609,geocoded:PPL
+Jharkhand,Ramgarh,23.6303,85.5216,geocoded:PPL
+Jharkhand,Ranchi,23.3432,85.3094,geocoded:PPLA
+Jharkhand,Sahebganj,23.8375,85.7385,state-average
+Jharkhand,Saraikela Kharsawan,23.8375,85.7385,state-average
+Jharkhand,Simdega,22.6152,84.5021,geocoded:PPL
+Jharkhand,West Singhbhum,23.8375,85.7385,state-average
+Karnataka,Bagalkote,14.3854,76.5699,state-average
+Karnataka,Ballari,15.142,76.924,geocoded:PPL
+Karnataka,Belagavi,15.8521,74.5045,geocoded:PPL
+Karnataka,Bengaluru Rural,12.9719,77.5937,geocoded:PPLA
+Karnataka,Bengaluru South,12.9719,77.5937,geocoded:PPLA
+Karnataka,Bengaluru Urban,12.9719,77.5937,geocoded:PPLA
+Karnataka,Bidar,17.908,77.5152,geocoded:PPL
+Karnataka,Chamarajanagar,11.9231,76.9395,geocoded:PPLA2
+Karnataka,Chikkaballapura,14.3854,76.5699,state-average
+Karnataka,Chikkamagaluru,13.3223,75.774,geocoded:PPL
+Karnataka,Chitradurga,14.2226,76.4004,geocoded:PPL
+Karnataka,Dakshina Kannada,14.3854,76.5699,state-average
+Karnataka,Davanagere,14.3854,76.5699,state-average
+Karnataka,Dharwad,15.46,75.0078,geocoded:PPL
+Karnataka,Gadag,15.4167,75.6167,geocoded:PPL
+Karnataka,Hassan,13.0072,76.0962,geocoded:PPL
+Karnataka,Haveri,14.7935,75.4045,geocoded:PPL
+Karnataka,Kalaburagi,17.3358,76.8376,geocoded:PPL
+Karnataka,Kodagu,13.2996,77.7003,geocoded:PPL
+Karnataka,Kolar,13.1377,78.13,geocoded:PPL
+Karnataka,Koppal,15.3452,76.1548,geocoded:PPL
+Karnataka,Mandya,12.5223,76.8975,geocoded:PPL
+Karnataka,Mysuru,12.2979,76.6392,geocoded:PPLA2
+Karnataka,Raichur,16.2055,77.3557,geocoded:PPL
+Karnataka,Shivamogga,13.9316,75.5679,geocoded:PPL
+Karnataka,Tumakuru,13.3414,77.1022,geocoded:PPL
+Karnataka,Udupi,13.3347,74.7462,geocoded:PPL
+Karnataka,Uttara Kannada,14.3854,76.5699,state-average
+Karnataka,Vijayanagara,13.7112,77.87,geocoded:PPL
+Karnataka,Vijayapura,16.8244,75.7154,geocoded:PPL
+Karnataka,Yadgir,16.7701,77.1376,geocoded:PPL
+Kerala,Alappuzha,9.49,76.3264,geocoded:PPLA2
+Kerala,Ernakulam,9.9671,76.2904,geocoded:PPL
+Kerala,Idukki,9.85,76.9667,geocoded:PPL
+Kerala,Kannur,11.8675,75.3576,geocoded:PPL
+Kerala,Kasaragod,12.4984,74.9896,geocoded:PPL
+Kerala,Kollam,8.8811,76.5847,geocoded:PPLA2
+Kerala,Kottayam,9.5869,76.5213,geocoded:PPL
+Kerala,Kozhikode,11.248,75.7804,geocoded:PPLA2
+Kerala,Malappuram,11.042,76.0815,geocoded:PPL
+Kerala,Palakkad,10.7732,76.6537,geocoded:PPL
+Kerala,Pathanamthitta,9.2667,76.7833,geocoded:PPL
+Kerala,Thiruvananthapuram,8.4855,76.9492,geocoded:PPLA
+Kerala,Thrissur,10.5167,76.2167,geocoded:PPLA2
+Kerala,Wayanad,10.2672,76.2693,state-average
+Ladakh,Kargil,34.5576,76.1262,geocoded:PPLA
+Ladakh,Leh Ladakh,34.5576,76.1262,state-average
+Madhya Pradesh,Agar-Malwa,23.5824,78.1985,state-average
+Madhya Pradesh,Alirajpur,22.3039,74.3557,geocoded:PPL
+Madhya Pradesh,Anuppur,23.1034,81.6908,geocoded:PPL
+Madhya Pradesh,Ashoknagar,24.5758,77.7312,geocoded:PPL
+Madhya Pradesh,Balaghat,21.8156,80.1884,geocoded:PPL
+Madhya Pradesh,Barwani,22.0323,74.8998,geocoded:PPL
+Madhya Pradesh,Betul,21.9006,77.9023,geocoded:PPL
+Madhya Pradesh,Bhind,26.5667,78.7873,geocoded:PPL
+Madhya Pradesh,Bhopal,23.2547,77.4029,geocoded:PPLA
+Madhya Pradesh,Burhanpur,21.3087,76.2303,geocoded:PPL
+Madhya Pradesh,Chhatarpur,24.9177,79.5887,geocoded:PPL
+Madhya Pradesh,Chhindwara,22.057,78.9396,geocoded:PPL
+Madhya Pradesh,Damoh,23.8331,79.4419,geocoded:PPL
+Madhya Pradesh,Datia,25.6731,78.4591,geocoded:PPL
+Madhya Pradesh,Dewas,22.9658,76.0553,geocoded:PPL
+Madhya Pradesh,Dhar,22.5937,75.2977,geocoded:PPL
+Madhya Pradesh,Dindori,22.9414,81.0798,geocoded:PPL
+Madhya Pradesh,Guna,24.6469,77.3113,geocoded:PPL
+Madhya Pradesh,Gwalior,26.2298,78.1734,geocoded:PPL
+Madhya Pradesh,Harda,22.3441,77.0954,geocoded:PPL
+Madhya Pradesh,Indore,22.7179,75.8333,geocoded:PPL
+Madhya Pradesh,Jabalpur,23.167,79.9501,geocoded:PPL
+Madhya Pradesh,Jhabua,22.7677,74.5909,geocoded:PPL
+Madhya Pradesh,Katni,23.8378,80.394,geocoded:PPL
+Madhya Pradesh,Khandwa (East Nimar),21.8243,76.3509,geocoded:PPL
+Madhya Pradesh,Khargone (West Nimar),21.8229,75.6139,geocoded:PPL
+Madhya Pradesh,Mandla,22.5988,80.3712,geocoded:PPL
+Madhya Pradesh,Mandsaur,24.0718,75.0699,geocoded:PPL
+Madhya Pradesh,Morena,26.4989,77.9953,geocoded:PPL
+Madhya Pradesh,Narmadapuram,22.7475,77.7274,geocoded:PPL
+Madhya Pradesh,Narsimhapur,22.9494,79.1836,geocoded:PPL
+Madhya Pradesh,Neemuch,23.5824,78.1985,state-average
+Madhya Pradesh,Niwari,24.0397,79.1736,geocoded:PPL
+Madhya Pradesh,Panna,24.7209,80.1877,geocoded:PPL
+Madhya Pradesh,Raisen,23.3303,77.7811,geocoded:PPL
+Madhya Pradesh,Rajgarh,24.0083,76.7325,geocoded:PPL
+Madhya Pradesh,Ratlam,23.3303,75.0403,geocoded:PPL
+Madhya Pradesh,Rewa,24.5326,81.2923,geocoded:PPL
+Madhya Pradesh,Sagar,23.8388,78.7387,geocoded:PPL
+Madhya Pradesh,Satna,24.5773,80.8272,geocoded:PPL
+Madhya Pradesh,Sehore,23.2,77.0833,geocoded:PPL
+Madhya Pradesh,Seoni,22.085,79.5504,geocoded:PPL
+Madhya Pradesh,Shahdol,23.2936,81.3619,geocoded:PPL
+Madhya Pradesh,Shajapur,23.4264,76.2778,geocoded:PPL
+Madhya Pradesh,Sheopur,25.6647,76.6962,geocoded:PPL
+Madhya Pradesh,Shivpuri,25.4238,77.6622,geocoded:PPL
+Madhya Pradesh,Sidhi,24.4038,81.8795,geocoded:PPL
+Madhya Pradesh,Singrauli,24.1997,82.6754,geocoded:PPL
+Madhya Pradesh,Tikamgarh,24.7433,78.8306,geocoded:PPL
+Madhya Pradesh,Ujjain,23.1824,75.7764,geocoded:PPL
+Madhya Pradesh,Umaria,23.5247,80.8372,geocoded:PPL
+Madhya Pradesh,Vidisha,23.526,77.8109,geocoded:PPL
+Maharashtra,Ahilyanagar,19.0946,74.7384,geocoded:PPL
+Maharashtra,Akola,20.7096,76.9981,geocoded:PPL
+Maharashtra,Amravati,20.9333,77.75,geocoded:PPLA2
+Maharashtra,Beed,18.9892,75.7563,geocoded:PPLA3
+Maharashtra,Bhandara,21.1682,79.6488,geocoded:PPL
+Maharashtra,Buldhana,19.42,76.147,state-average
+Maharashtra,Chandrapur,19.9508,79.2952,geocoded:PPL
+Maharashtra,Chhatrapati Sambhajinagar,19.42,76.147,state-average
+Maharashtra,Dharashiv,18.1816,76.0389,geocoded:PPLA3
+Maharashtra,Dhule,20.9013,74.7774,geocoded:PPLA2
+Maharashtra,Gadchiroli,20.1806,80.0052,geocoded:PPL
+Maharashtra,Gondia,21.4603,80.192,geocoded:PPL
+Maharashtra,Hingoli,19.7146,77.1424,geocoded:PPL
+Maharashtra,Jalgaon,21.0029,75.566,geocoded:PPL
+Maharashtra,Jalna,19.841,75.8864,geocoded:PPL
+Maharashtra,Kolhapur,16.6956,74.2317,geocoded:PPL
+Maharashtra,Latur,18.3972,76.5678,geocoded:PPLA3
+Maharashtra,Mumbai Suburban,19.42,76.147,state-average
+Maharashtra,Nagpur,21.1463,79.0849,geocoded:PPLA2
+Maharashtra,Nanded,19.1602,77.315,geocoded:PPL
+Maharashtra,Nandurbar,21.3667,74.2405,geocoded:PPL
+Maharashtra,Nashik,19.9973,73.791,geocoded:PPLA2
+Maharashtra,Palghar,19.6969,72.7654,geocoded:PPLA2
+Maharashtra,Parbhani,19.2686,76.7708,geocoded:PPL
+Maharashtra,Pune,18.5196,73.8554,geocoded:PPL
+Maharashtra,Raigad,19.42,76.147,state-average
+Maharashtra,Ratnagiri,16.9915,73.3102,geocoded:PPLA3
+Maharashtra,Sangli,16.8544,74.5642,geocoded:PPL
+Maharashtra,Satara,17.6859,73.9933,geocoded:PPL
+Maharashtra,Sindhudurg,15.9989,73.5347,geocoded:AIRP
+Maharashtra,Solapur,17.6715,75.9104,geocoded:PPL
+Maharashtra,Thane,19.197,72.9636,geocoded:PPL
+Maharashtra,Wardha,20.7393,78.5978,geocoded:PPL
+Maharashtra,Washim,20.1113,77.133,geocoded:PPL
+Maharashtra,Yavatmal,20.3932,78.132,geocoded:PPL
+Manipur,Bishnupur,24.6284,93.7618,geocoded:PPLA2
+Manipur,Chandel,24.3299,94.0038,geocoded:PPLA2
+Manipur,Churachandpur,24.3335,93.67,geocoded:PPL
+Manipur,Imphal East,24.8081,93.9442,geocoded:PPLA
+Manipur,Imphal West,24.8081,93.9442,geocoded:PPLA
+Manipur,Senapati,24.7103,93.8962,state-average
+Manipur,Tamenglong,25.0164,93.4854,geocoded:PPL
+Manipur,Thoubal,24.6388,93.9964,geocoded:PPL
+Manipur,Ukhrul,25.1196,94.3642,geocoded:PPL
+Meghalaya,East Garo Hills,25.5,90.3333,geocoded:MTS
+Meghalaya,East Jaintia Hills,25.3333,92.6667,geocoded:MTS
+Meghalaya,East Khasi Hills,25.5833,91.6333,geocoded:MTS
+Meghalaya,North Garo Hills,25.5,90.3333,geocoded:MTS
+Meghalaya,Ri Bhoi,25.4917,91.19,state-average
+Meghalaya,South Garo Hills,25.5,90.3333,geocoded:MTS
+Meghalaya,South West Garo Hills,25.5,90.3333,geocoded:MTS
+Meghalaya,South West Khasi Hills,25.5833,91.6333,geocoded:MTS
+Meghalaya,West Garo Hills,25.5,90.3333,geocoded:MTS
+Meghalaya,West Jaintia Hills,25.3333,92.6667,geocoded:MTS
+Meghalaya,West Khasi Hills,25.5833,91.6333,geocoded:MTS
+Mizoram,Aizawl,23.7289,92.7179,geocoded:PPLA
+Mizoram,Champhai,23.4183,92.8289,state-average
+Mizoram,Hnahthial,22.9661,92.9297,geocoded:PPLA2
+Mizoram,Khawzawl,23.5177,93.1889,geocoded:PPLA2
+Mizoram,Kolasib,24.2239,92.6787,geocoded:PPL
+Mizoram,Lawngtlai,22.5325,92.899,geocoded:PPL
+Mizoram,Lunglei,22.8925,92.7422,geocoded:PPL
+Mizoram,Mamit,23.927,92.4897,geocoded:PPL
+Mizoram,Saitual,23.6831,92.9671,geocoded:PPLA2
+Mizoram,Serchhip,23.2931,92.8468,geocoded:PPL
+Mizoram,Siaha,23.4183,92.8289,state-average
+Nagaland,Chumoukedima,26.0718,94.4302,state-average
+Nagaland,Dimapur,25.9117,93.7217,geocoded:PPL
+Nagaland,Kiphire,25.8678,94.7857,geocoded:PPLL
+Nagaland,Kohima,25.6747,94.111,geocoded:PPLA
+Nagaland,Longleng,26.4899,94.8177,geocoded:PPLA2
+Nagaland,Mokokchung,26.3248,94.5183,geocoded:PPL
+Nagaland,Mon,26.7358,95.0584,geocoded:PPL
+Nagaland,Niuland,25.9076,93.9877,geocoded:PPL
+Nagaland,Noklak,26.1984,95.0166,geocoded:PPL
+Nagaland,Peren,25.5674,93.7606,geocoded:PPL
+Nagaland,Phek,26.0718,94.4302,state-average
+Nagaland,Shamator,26.0718,94.4302,state-average
+Nagaland,Tseminyu,25.9247,94.2162,geocoded:PPL
+Nagaland,Tuensang,26.267,94.8242,geocoded:PPL
+Nagaland,Wokha,26.0972,94.2582,geocoded:PPL
+Nagaland,Zunheboto,25.9667,94.5167,geocoded:PPLA2
+Odisha,Angul,20.8409,85.1019,geocoded:PPL
+Odisha,Balangir,20.7042,83.4903,geocoded:PPL
+Odisha,Balasore,21.4927,86.9335,geocoded:PPL
+Odisha,Bargarh,21.3335,83.619,geocoded:PPL
+Odisha,Bhadrak,21.0545,86.5156,geocoded:PPL
+Odisha,Boudh,20.6001,84.9057,state-average
+Odisha,Cuttack,20.465,85.8793,geocoded:PPL
+Odisha,Deogarh,21.5383,84.7334,geocoded:PPL
+Odisha,Dhenkanal,20.6574,85.5969,geocoded:PPL
+Odisha,Gajapati,20.6001,84.9057,state-average
+Odisha,Ganjam,19.3115,84.7929,geocoded:PPL
+Odisha,Jagatsinghapur,20.2557,86.1711,geocoded:PPL
+Odisha,Jajpur,20.8485,86.3373,geocoded:PPL
+Odisha,Jharsuguda,21.8553,84.007,geocoded:PPLA2
+Odisha,Kalahandi,20.1366,85.0799,geocoded:PPL
+Odisha,Kandhamal,20.6001,84.9057,state-average
+Odisha,Kendrapara,20.5017,86.4223,geocoded:PPL
+Odisha,Keonjhar,21.6318,85.5969,geocoded:PPL
+Odisha,Khordha,20.1827,85.6163,geocoded:PPL
+Odisha,Koraput,18.812,82.7105,geocoded:PPL
+Odisha,Malkangiri,20.6001,84.9057,state-average
+Odisha,Mayurbhanj,21.9346,86.7285,geocoded:PPL
+Odisha,Nabarangpur,19.2311,82.5483,geocoded:PPLA2
+Odisha,Nayagarh,20.1288,85.0963,geocoded:PPL
+Odisha,Nuapada,20.8167,82.5333,geocoded:PPL
+Odisha,Puri,19.7982,85.8249,geocoded:PPL
+Odisha,Rayagada,19.1713,83.4143,geocoded:PPL
+Odisha,Sambalpur,21.4653,83.9757,geocoded:PPL
+Odisha,Sonepur,20.8333,83.9167,geocoded:PPL
+Odisha,Sundargarh,20.6001,84.9057,state-average
+Puducherry,Karaikal,10.9167,79.8333,geocoded:PPL
+Puducherry,Puducherry,11.9338,79.8298,geocoded:PPLA
+Punjab,Amritsar,31.6223,74.8753,geocoded:PPL
+Punjab,Barnala,30.3745,75.5487,geocoded:PPL
+Punjab,Bathinda,30.2075,74.9389,geocoded:PPL
+Punjab,Faridkot,30.674,74.7558,geocoded:PPL
+Punjab,Fatehgarh Sahib,30.9289,75.2374,state-average
+Punjab,Fazilka,30.4021,74.0284,geocoded:PPLA2
+Punjab,Ferozepur,30.9257,74.6131,geocoded:PPL
+Punjab,Gurdaspur,32.0393,75.4032,geocoded:PPL
+Punjab,Hoshiarpur,31.5372,75.9127,geocoded:PPLA2
+Punjab,Jalandhar,31.3256,75.5792,geocoded:PPL
+Punjab,Kapurthala,31.3801,75.381,geocoded:PPL
+Punjab,Ludhiana,30.912,75.8538,geocoded:PPL
+Punjab,Malerkotla,30.9289,75.2374,state-average
+Punjab,Mansa,29.9884,75.4017,geocoded:PPL
+Punjab,Moga,30.8138,75.1688,geocoded:PPL
+Punjab,Pathankot,32.2748,75.6529,geocoded:PPL
+Punjab,Patiala,30.3362,76.3922,geocoded:PPL
+Punjab,Rupnagar,30.2101,73.9943,geocoded:PPL
+Punjab,S.A.S Nagar,30.9289,75.2374,state-average
+Punjab,Sangrur,30.2451,75.8449,geocoded:PPL
+Punjab,Shahid Bhagat Singh Nagar,30.9289,75.2374,state-average
+Punjab,Sri Muktsar Sahib,30.9289,75.2374,state-average
+Punjab,Tarn Taran,31.4519,74.9278,geocoded:PPL
+Rajasthan,Ajmer,26.4521,74.6387,geocoded:PPL
+Rajasthan,Alwar,27.5625,76.625,geocoded:PPL
+Rajasthan,Banswara,23.5411,74.4425,geocoded:PPL
+Rajasthan,Baran,25.1,76.5167,geocoded:PPL
+Rajasthan,Barmer,25.7457,71.3921,geocoded:PPL
+Rajasthan,Bharatpur,27.2173,77.4901,geocoded:PPL
+Rajasthan,Bhilwara,25.3471,74.6408,geocoded:PPL
+Rajasthan,Bikaner,28.0176,73.315,geocoded:PPL
+Rajasthan,Bundi,25.4386,75.6374,geocoded:PPL
+Rajasthan,Chittorgarh,24.8896,74.624,geocoded:PPL
+Rajasthan,Churu,28.3042,74.9672,geocoded:PPL
+Rajasthan,Dausa,26.89,76.3358,geocoded:PPL
+Rajasthan,Dholpur,26.6929,77.8797,geocoded:PPL
+Rajasthan,Dungarpur,23.8431,73.7147,geocoded:PPL
+Rajasthan,Ganganagar,26.1197,74.7764,state-average
+Rajasthan,Hanumangarh,29.5818,74.3294,geocoded:PPL
+Rajasthan,Jaipur,26.9196,75.7878,geocoded:PPLA
+Rajasthan,Jaisalmer,26.9176,70.9039,geocoded:PPL
+Rajasthan,Jalore,25.3456,72.6156,geocoded:PPL
+Rajasthan,Jhalawar,24.5963,76.165,geocoded:PPL
+Rajasthan,Jhunjhunu,28.1256,75.398,geocoded:PPL
+Rajasthan,Jodhpur,26.2684,73.0059,geocoded:PPL
+Rajasthan,Karauli,26.4983,77.0276,geocoded:PPL
+Rajasthan,Kota,25.1825,75.8391,geocoded:PPL
+Rajasthan,Nagaur,27.202,73.7339,geocoded:PPL
+Rajasthan,Pali,25.7728,73.3234,geocoded:PPL
+Rajasthan,Pratapgarh,24.0322,74.7816,geocoded:PPL
+Rajasthan,Rajsamand,25.0714,73.8798,geocoded:PPL
+Rajasthan,Sawai Madhopur,26.023,76.3441,geocoded:PPL
+Rajasthan,Sikar,27.6121,75.14,geocoded:PPL
+Rajasthan,Sirohi,24.8884,72.8479,geocoded:PPL
+Rajasthan,Tonk,26.1664,75.7882,geocoded:PPL
+Rajasthan,Udaipur,24.5858,73.7135,geocoded:PPL
+Sikkim,Gangtok,27.3257,88.6122,geocoded:PPLA
+Sikkim,Gyalshing,27.2895,88.2576,geocoded:PPLA2
+Sikkim,Mangan,27.5096,88.5221,geocoded:PPL
+Sikkim,Namchi,27.1649,88.3638,geocoded:PPL
+Sikkim,Pakyong,27.2418,88.5984,geocoded:PPL
+Sikkim,Soreng,27.169,88.2026,geocoded:PPL
+Tamil Nadu,Ariyalur,11.1385,79.0756,geocoded:PPL
+Tamil Nadu,Chengalpattu,12.6918,79.9766,geocoded:PPLA2
+Tamil Nadu,Chennai,13.0878,80.2785,geocoded:PPLA
+Tamil Nadu,Coimbatore,11.0056,76.9661,geocoded:PPL
+Tamil Nadu,Cuddalore,11.7562,79.7669,geocoded:PPL
+Tamil Nadu,Dharmapuri,12.1277,78.1579,geocoded:PPL
+Tamil Nadu,Dindigul,10.369,77.9804,geocoded:PPL
+Tamil Nadu,Erode,11.3428,77.7274,geocoded:PPL
+Tamil Nadu,Kallakurichi,11.7338,78.9592,geocoded:PPLA2
+Tamil Nadu,Kancheepuram,11.0184,78.5975,state-average
+Tamil Nadu,Kanniyakumari,8.0901,77.5384,geocoded:PPL
+Tamil Nadu,Karur,10.9577,78.081,geocoded:PPL
+Tamil Nadu,Krishnagiri,12.5192,78.2138,geocoded:PPL
+Tamil Nadu,Madurai,9.919,78.1195,geocoded:PPLA2
+Tamil Nadu,Mayiladuthurai,11.1035,79.655,geocoded:PPLA2
+Tamil Nadu,Nagapattinam,10.7638,79.8431,geocoded:PPL
+Tamil Nadu,Namakkal,11.2213,78.1652,geocoded:PPL
+Tamil Nadu,Perambalur,11.2333,78.8833,geocoded:PPL
+Tamil Nadu,Pudukkottai,10.3813,78.8214,geocoded:PPL
+Tamil Nadu,Ramanathapuram,9.3716,78.8308,geocoded:PPL
+Tamil Nadu,Ranipet,12.9247,79.3333,geocoded:PPLA2
+Tamil Nadu,Salem,11.6538,78.1554,geocoded:PPL
+Tamil Nadu,Sivaganga,9.847,78.4836,geocoded:PPL
+Tamil Nadu,Tenkasi,8.96,77.3153,geocoded:PPL
+Tamil Nadu,Thanjavur,10.7852,79.1391,geocoded:PPL
+Tamil Nadu,The Nilgiris,11.0184,78.5975,state-average
+Tamil Nadu,Theni,10.0112,77.4777,geocoded:PPLX
+Tamil Nadu,Thiruvallur,11.0184,78.5975,state-average
+Tamil Nadu,Thiruvarur,10.7727,79.6368,geocoded:PPL
+Tamil Nadu,Thoothukkudi,11.0184,78.5975,state-average
+Tamil Nadu,Tiruchirappalli,10.8155,78.6965,geocoded:PPL
+Tamil Nadu,Tirunelveli,8.7274,77.6838,geocoded:PPLA2
+Tamil Nadu,Tirupathur,11.0184,78.5975,state-average
+Tamil Nadu,Tiruppur,11.1154,77.3546,geocoded:PPL
+Tamil Nadu,Tiruvannamalai,12.2266,79.0746,geocoded:PPL
+Tamil Nadu,Vellore,12.9184,79.1326,geocoded:PPL
+Tamil Nadu,Viluppuram,11.0184,78.5975,state-average
+Tamil Nadu,Virudhunagar,11.0184,78.5975,state-average
+Telangana,Adilabad,19.672,78.5359,geocoded:PPL
+Telangana,Bhadradri Kothagudem,17.9892,78.8947,state-average
+Telangana,Hanumakonda,18.0101,79.5694,geocoded:PPL
+Telangana,Hyderabad,17.384,78.4564,geocoded:PPLA
+Telangana,Jagitial,18.7997,78.9283,geocoded:PPL
+Telangana,Jangoan,17.9892,78.8947,state-average
+Telangana,Jayashankar Bhupalapally,17.9892,78.8947,state-average
+Telangana,Jogulamba Gadwal,17.9892,78.8947,state-average
+Telangana,Kamareddy,17.9892,78.8947,state-average
+Telangana,Karimnagar,18.4392,79.1286,geocoded:PPLA2
+Telangana,Khammam,17.2477,80.1437,geocoded:PPL
+Telangana,Kumuram Bheem Asifabad,17.9892,78.8947,state-average
+Telangana,Mahabubabad,17.9892,78.8947,state-average
+Telangana,Mahabubnagar,17.9892,78.8947,state-average
+Telangana,Mancherial,18.8707,79.4286,geocoded:PPL
+Telangana,Medak,18.0453,78.2608,geocoded:PPL
+Telangana,Medchal Malkajgiri,17.9892,78.8947,state-average
+Telangana,Mulugu,18.191,79.943,geocoded:PPLA2
+Telangana,Nagarkurnool,17.9892,78.8947,state-average
+Telangana,Nalgonda,17.0544,79.2671,geocoded:PPL
+Telangana,Narayanpet,16.748,77.4954,geocoded:PPLA2
+Telangana,Nirmal,19.0968,78.3441,geocoded:PPLA2
+Telangana,Nizamabad,18.6715,78.0988,geocoded:PPL
+Telangana,Peddapalli,18.6136,79.3744,geocoded:PPLA2
+Telangana,Rajanna Sircilla,17.9892,78.8947,state-average
+Telangana,Ranga Reddy,17.9892,78.8947,state-average
+Telangana,Sangareddy,17.9892,78.8947,state-average
+Telangana,Siddipet,18.1048,78.8486,geocoded:PPLA2
+Telangana,Suryapet,17.1405,79.6204,geocoded:PPLA2
+Telangana,Vikarabad,17.3381,77.9044,geocoded:PPLA2
+Telangana,Wanaparthy,16.3674,78.0689,geocoded:PPLA2
+Telangana,Warangal,18.0,79.5833,geocoded:PPLA2
+Telangana,Yadadri Bhuvanagiri,17.9892,78.8947,state-average
+The Dadra And Nagar Haveli And Daman And Diu,Dadra And Nagar Haveli,20.5642,71.9073,state-average
+The Dadra And Nagar Haveli And Daman And Diu,Daman,20.4143,72.8324,geocoded:PPLA
+The Dadra And Nagar Haveli And Daman And Diu,Diu,20.714,70.9822,geocoded:PPL
+Tripura,Dhalai,24.0796,91.5997,state-average
+Tripura,Gomati,24.0796,91.5997,state-average
+Tripura,Khowai,24.0796,91.5997,geocoded:PPLA2
+Tripura,North Tripura,24.0796,91.5997,state-average
+Tripura,Sepahijala,24.0796,91.5997,state-average
+Tripura,South Tripura,24.0796,91.5997,state-average
+Tripura,Unakoti,24.0796,91.5997,state-average
+Tripura,West Tripura,24.0796,91.5997,state-average
+Uttar Pradesh,Agra,27.1833,78.0167,geocoded:PPLA2
+Uttar Pradesh,Aligarh,27.8814,78.0746,geocoded:PPL
+Uttar Pradesh,Ambedkar Nagar,27.102,80.2178,state-average
+Uttar Pradesh,Amethi,26.157,81.8052,geocoded:PPL
+Uttar Pradesh,Amroha,28.9031,78.4698,geocoded:PPL
+Uttar Pradesh,Auraiya,26.4652,79.5092,geocoded:PPL
+Uttar Pradesh,Ayodhya,26.7991,82.2047,geocoded:PPL
+Uttar Pradesh,Azamgarh,26.0683,83.1836,geocoded:PPLA2
+Uttar Pradesh,Baghpat,28.9448,77.2186,geocoded:PPL
+Uttar Pradesh,Bahraich,27.5743,81.5947,geocoded:PPL
+Uttar Pradesh,Ballia,25.7567,84.1488,geocoded:PPL
+Uttar Pradesh,Balrampur,27.4295,82.1854,geocoded:PPL
+Uttar Pradesh,Banda,25.4776,80.3349,geocoded:PPL
+Uttar Pradesh,Bara Banki,26.9238,81.1793,geocoded:PPL
+Uttar Pradesh,Bareilly,28.3668,79.4317,geocoded:PPL
+Uttar Pradesh,Basti,26.7882,82.7162,geocoded:PPL
+Uttar Pradesh,Bhadohi,25.3953,82.5703,geocoded:PPL
+Uttar Pradesh,Bijnor,29.373,78.1364,geocoded:PPL
+Uttar Pradesh,Budaun,28.0381,79.1267,geocoded:PPL
+Uttar Pradesh,Bulandshahr,28.4039,77.8577,geocoded:PPL
+Uttar Pradesh,Chandauli,25.258,83.2682,geocoded:PPL
+Uttar Pradesh,Chitrakoot,25.2147,80.9164,geocoded:PPL
+Uttar Pradesh,Deoria,26.5017,83.7794,geocoded:PPL
+Uttar Pradesh,Etah,27.5588,78.6569,geocoded:PPL
+Uttar Pradesh,Etawah,26.7762,79.0213,geocoded:PPL
+Uttar Pradesh,Farrukhabad,27.3913,79.5793,geocoded:PPL
+Uttar Pradesh,Fatehpur,25.9277,80.8127,geocoded:PPL
+Uttar Pradesh,Firozabad,27.1509,78.3978,geocoded:PPL
+Uttar Pradesh,Gautam Buddha Nagar,27.102,80.2178,state-average
+Uttar Pradesh,Ghaziabad,28.6654,77.4392,geocoded:PPLA2
+Uttar Pradesh,Ghazipur,25.5833,83.5853,geocoded:PPL
+Uttar Pradesh,Gonda,27.8313,77.8791,geocoded:PPL
+Uttar Pradesh,Gorakhpur,26.7663,83.3689,geocoded:PPL
+Uttar Pradesh,Hamirpur,25.9553,80.1484,geocoded:PPL
+Uttar Pradesh,Hapur,28.7298,77.7807,geocoded:PPLA2
+Uttar Pradesh,Hardoi,27.3949,80.1316,geocoded:PPL
+Uttar Pradesh,Hathras,27.5955,78.052,geocoded:PPL
+Uttar Pradesh,Jalaun,26.1451,79.3366,geocoded:PPL
+Uttar Pradesh,Jaunpur,25.7536,82.6869,geocoded:PPL
+Uttar Pradesh,Jhansi,25.4589,78.5799,geocoded:PPL
+Uttar Pradesh,Kannauj,27.0552,79.9188,geocoded:PPL
+Uttar Pradesh,Kanpur Dehat,27.102,80.2178,state-average
+Uttar Pradesh,Kanpur Nagar,27.102,80.2178,state-average
+Uttar Pradesh,Kasganj,27.8088,78.6458,geocoded:PPL
+Uttar Pradesh,Kaushambi,27.102,80.2178,state-average
+Uttar Pradesh,Kheri,27.9035,80.7975,geocoded:PPL
+Uttar Pradesh,Kushinagar,26.7413,83.8869,geocoded:PPL
+Uttar Pradesh,Lalitpur,24.6901,78.4192,geocoded:PPL
+Uttar Pradesh,Lucknow,26.8393,80.9231,geocoded:PPLA
+Uttar Pradesh,Mahoba,25.2905,79.8753,geocoded:PPL
+Uttar Pradesh,Mahrajganj,27.102,80.2178,state-average
+Uttar Pradesh,Mainpuri,27.2286,79.0288,geocoded:PPL
+Uttar Pradesh,Mathura,27.5035,77.6722,geocoded:PPL
+Uttar Pradesh,Mau,25.9417,83.5611,geocoded:PPL
+Uttar Pradesh,Meerut,28.98,77.7064,geocoded:PPL
+Uttar Pradesh,Mirzapur,25.1449,82.5653,geocoded:PPL
+Uttar Pradesh,Moradabad,28.8389,78.7768,geocoded:PPLA2
+Uttar Pradesh,Muzaffarnagar,29.4709,77.7033,geocoded:PPLA2
+Uttar Pradesh,Pilibhit,28.6312,79.8044,geocoded:PPL
+Uttar Pradesh,Pratapgarh,25.9206,81.9963,geocoded:PPL
+Uttar Pradesh,Prayagraj,25.4448,81.8432,geocoded:PPL
+Uttar Pradesh,Rae Bareli,26.2309,81.2332,geocoded:PPL
+Uttar Pradesh,Rampur,28.8101,79.027,geocoded:PPL
+Uttar Pradesh,Saharanpur,29.9679,77.5452,geocoded:PPL
+Uttar Pradesh,Sambhal,28.585,78.5696,geocoded:PPLA2
+Uttar Pradesh,Sant Kabir Nagar,27.102,80.2178,state-average
+Uttar Pradesh,Shahjahanpur,27.8816,79.9092,geocoded:PPL
+Uttar Pradesh,Shamli,29.4497,77.3096,geocoded:PPLA2
+Uttar Pradesh,Shrawasti,27.102,80.2178,state-average
+Uttar Pradesh,Siddharthnagar,27.102,80.2178,state-average
+Uttar Pradesh,Sitapur,27.5619,80.6826,geocoded:PPL
+Uttar Pradesh,Sonbhadra,27.102,80.2178,state-average
+Uttar Pradesh,Sultanpur,26.2579,82.0727,geocoded:PPL
+Uttar Pradesh,Unnao,26.5471,80.4878,geocoded:PPL
+Uttar Pradesh,Varanasi,25.3167,83.0104,geocoded:PPL
+Uttarakhand,Almora,29.5971,79.6591,geocoded:PPL
+Uttarakhand,Bageshwar,29.8374,79.7716,geocoded:PPL
+Uttarakhand,Chamoli,30.4027,79.333,geocoded:PPL
+Uttarakhand,Champawat,29.335,80.0778,geocoded:PPL
+Uttarakhand,Dehradun,30.3244,78.0339,geocoded:PPLA
+Uttarakhand,Haridwar,29.9479,78.1602,geocoded:PPL
+Uttarakhand,Nainital,29.3974,79.4469,geocoded:PPL
+Uttarakhand,Pauri Garhwal,29.9846,79.1454,state-average
+Uttarakhand,Pithoragarh,29.5835,80.2095,geocoded:PPL
+Uttarakhand,Rudraprayag,30.2847,78.9835,geocoded:PPL
+Uttarakhand,Tehri Garhwal,30.3909,78.4803,geocoded:PPL
+Uttarakhand,Udham Singh Nagar,29.9846,79.1454,state-average
+Uttarakhand,Uttarkashi,30.7299,78.4434,geocoded:PPL
+West Bengal,Alipurduar,24.602,88.0427,state-average
+West Bengal,Bankura,23.2324,87.0716,geocoded:PPL
+West Bengal,Birbhum,24.602,88.0427,state-average
+West Bengal,Cooch Behar,26.3254,89.4451,geocoded:PPL
+West Bengal,Dakshin Dinajpur,24.602,88.0427,state-average
+West Bengal,Darjeeling,27.0333,88.2667,geocoded:PPL
+West Bengal,Hooghly,22.9088,88.3967,geocoded:PPL
+West Bengal,Howrah,22.5769,88.3186,geocoded:PPL
+West Bengal,Jalpaiguri,26.5167,88.7333,geocoded:PPLA2
+West Bengal,Jhargram,22.4538,86.995,geocoded:PPLA2
+West Bengal,Kalimpong,27.0562,88.4621,geocoded:PPLA2
+West Bengal,Malda,25.0045,88.1457,geocoded:PPLA2
+West Bengal,Murshidabad,24.1839,88.2717,geocoded:PPL
+West Bengal,Nadia,24.602,88.0427,state-average
+West Bengal,North 24 Parganas,24.602,88.0427,state-average
+West Bengal,Paschim Bardhaman,24.602,88.0427,state-average
+West Bengal,Paschim Medinipur,24.602,88.0427,state-average
+West Bengal,Purba Bardhaman,24.602,88.0427,state-average
+West Bengal,Purba Medinipur,24.602,88.0427,state-average
+West Bengal,Purulia,23.3306,86.363,geocoded:PPL
+West Bengal,South 24 Parganas,24.602,88.0427,state-average
+West Bengal,Uttar Dinajpur,24.602,88.0427,state-average
