@@ -26,3 +26,6 @@ httpx>=0.27.0
 # Utilities
 python-dotenv>=1.0.1
 pydantic>=2.7.1
+
+# Chat assistant (Claude API)
+anthropic>=2.20,<3

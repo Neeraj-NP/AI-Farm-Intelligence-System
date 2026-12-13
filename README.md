@@ -12,6 +12,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
 | 💰 Mandi prices | Today's APMC market prices for 30 crops (government AGMARKNET data): best, typical and lowest price in your state, and a mandi-by-mandi table |
+| 💬 Ask Krishi Mitra | A chat assistant on the Claude API. Farmers ask in Hindi or English in their own words; before answering it checks the app's live weather, mandi prices, district yields, crop recommendation and disease-detection coverage, so numbers come from real data, not guesses |
 | 🗣️ Hindi / English | Every page, crop and disease name, and the weather advice can be switched to Hindi from the navbar |
 
 ## Project structure
@@ -20,7 +21,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 Krishi_Buddy/
 ├── backend/            FastAPI server
 │   ├── main.py         app entry point (CORS, model preloading, routers)
-│   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, mandi.py, explain.py
+│   ├── routes/         crop.py, yield_pred.py, disease.py, weather.py, mandi.py, district_yield.py, chat.py, explain.py
 │   ├── weather_advice.py   farming advice rules (English + Hindi), forecast summaries
 │   ├── mandi_data.py   mandi commodity/state lists, price cleaning and summaries
 │   ├── india_yield.py  district yield data cleaning and forecast features
@@ -40,7 +41,7 @@ Krishi_Buddy/
 
 - **Frontend:** React 18, Create React App, Tailwind CSS 3, React Router 6, Framer Motion, Chart.js, Axios, Lucide icons
 - **Backend:** FastAPI, scikit-learn, PyTorch / TorchVision, SHAP, httpx, pandas
-- **Models:** Random Forest (crop), Gradient Boosting (FAO yield, India district yield), EfficientNet-B2 (disease, trained on a Kaggle GPU)
+- **Models:** Random Forest (crop), Gradient Boosting (FAO yield, India district yield), EfficientNet-B2 (disease, trained on a Kaggle GPU); Claude Opus 5.5 via the Anthropic Python SDK (chat assistant)
 
 ## Getting started
 
@@ -92,6 +93,8 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 |---|---|
 | `OPENWEATHER_API_KEY` | Required for the weather advisory ([free key](https://openweathermap.org/api)) |
 | `DATA_GOV_API_KEY` | Optional, for mandi prices ([free key](https://data.gov.in): sign up → My Account → API key). Without it a public demo key is used, which returns only partial results |
+| `ANTHROPIC_API_KEY` | For the chat assistant. Sign in once with `ant auth login` (Anthropic CLI, Claude Console account), or create a key at [platform.claude.com](https://platform.claude.com) and put it here. Without it the chat page explains that the assistant is not set up and the rest of the app works as before. Each question is billed to that Console account |
+| `CHAT_MODEL`, `CHAT_EFFORT` | Optional. Default `claude-opus-5-5` at effort `low`, which keeps answers short and quick |
 | `PORT` | Port for `python main.py` (default 8000) |
 | `FRONTEND_URL` | Deployed frontend URL(s), comma-separated, allowed by CORS |
 | `FRONTEND_ORIGIN_REGEX` | Optional regex for preview deployments |
@@ -117,6 +120,8 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | GET | `/api/weather?city=Pune&lang=hi` | Current weather, 5-day forecast and advice. Use `lat`/`lon` instead of `city` for GPS; `lang` is `en` or `hi` |
 | GET | `/api/mandi/prices?commodity=wheat&state=Punjab` | Latest mandi prices in ₹/quintal, best price first, with a summary. `state` is optional; names as listed by `/api/mandi/options` |
 | GET | `/api/mandi/options` | Commodity keys and state names accepted by `/api/mandi/prices` |
+| POST | `/api/chat` | Chat assistant. Body: `messages` (`[{role: user\|assistant, content}]`, last one the question), `lang` (`en`/`hi`), optional `place` (farmer's district). Returns `reply` and `tools_used` |
+| GET | `/api/chat/status` | Whether the chat assistant has credentials |
 | POST | `/api/explain_prediction` | SHAP explanation (`model_type`: `crop` or `yield`) |
 | GET | `/health` | Health check |
 
@@ -142,6 +147,7 @@ Prices come from the Ministry of Agriculture's daily AGMARKNET feed on [data.gov
 | District yield (India) | APY statistics (DES, Ministry of Agriculture), 1997-98 to 2022-23, 32 crops, ~308k district-season rows | The forecast uses past yields only, because the coming season's rain is unknown. On held-out 2021-22 and 2022-23 it is typically 9.5% off, versus 10.5% for the last-3-seasons average. Rainfall is shown but not used in the forecast. A model that also uses season rainfall and temperature (NASA POWER, 1997-2024) was tested. With the real rain, it cut the error on dry seasons in the 2014 and 2015 drought years from about 15.5% to 14.7%. Before the season the rain is unknown, though, and its "what if the rain fails" answers moved yields by only 2-3%, far less than districts' own records show. Cotton and coconut are left out because their units are inconsistent |
 | Yield prediction (global) | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
 | Disease detection | About 86,000 de-duplicated photos from 6 Kaggle datasets: a merged plant-disease set (PlantVillage, PlantDoc, PlantSeg, paddy, blackgram, banana and other sources), wheat diseases, cotton (SAR-CLD-2024 from Bangladesh, and a second cotton set), Indian crop diseases (rice, wheat, sugarcane) and Maharashtra sugarcane. 134 classes, 24 crops | On 9,029 held-out test photos: 94.5% correct when the crop is given, 98.9% with the right answer in the top 3. Lab photos (PlantVillage) score 99.6%, but field photos score much lower: 76.6% for PlantDoc and 86.8% for PlantSeg. Wheat is the weakest major crop (82.9%): tan spot is often mistaken for leaf blight, and 26% of healthy wheat photos are flagged as yellow rust. Crops with few test photos (bean, brinjal, cabbage, garlic) have uncertain scores. The treatment advice is general guidance and should be checked with the local KVK or an agriculture officer. The Hindi disease names and advice need review by a native speaker |
+| Chat assistant (Krishi Mitra) | Claude Opus 5.5 (Anthropic API) with the app's own data as tools | Numbers (prices, weather, yields) come from the tools, but the general farming advice is the language model's own and can be wrong. It is told to give pesticide active ingredients without exact doses and to point farmers to their KVK or the Kisan Call Centre (1800-180-1551). Server-side refusal fallback is on. Chat history stays in the farmer's browser and is sent with each question; nothing is stored on the server. It has not yet been checked with farmers or agriculture experts |
 
 Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first; run `python ml_training/fetch_district_weather.py` before it to refresh district rainfall: it geocodes districts with Open-Meteo, about 170 that cannot be found use their state's average, and downloads monthly NASA POWER weather, taking about an hour the first time).
 

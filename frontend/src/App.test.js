@@ -25,6 +25,8 @@ jest.mock('./api', () => ({
   getDistrictYieldOptions: jest.fn(),
   getDistrictCrops: jest.fn(),
   getDistrictForecast: jest.fn(),
+  sendChat: jest.fn(),
+  getChatStatus: jest.fn(),
 }));
 
 // jsdom lacks these browser APIs used by framer-motion and the theme toggle
@@ -55,6 +57,7 @@ beforeEach(() => {
   api.checkHealth.mockResolvedValue({ data: { status: 'healthy' } });
   api.getSupportedCrops.mockResolvedValue({ data: { crops: ['Maize', 'Rice, paddy', 'Wheat'] } });
   api.getDiseaseCrops.mockResolvedValue({ data: DISEASE_CROPS });
+  api.getChatStatus.mockResolvedValue({ data: { available: true, model: 'claude-opus-5-5' } });
   api.getDistrictYieldOptions.mockResolvedValue({ data: { states: { Punjab: ['Ludhiana', 'Patiala'] }, crops: ['wheat'], last_year: 2022 } });
 });
 afterEach(() => {
@@ -84,6 +87,7 @@ const PAGES = [
   ['/disease', d => d.disease.title],
   ['/weather', d => d.weather.title],
   ['/mandi', d => d.mandi.title],
+  ['/chat', d => d.chat.title],
   ['/explain', d => d.explain.subtitle],
 ];
 
@@ -276,4 +280,48 @@ test('disease page falls back to general advice by cause', async () => {
   expect(text).toContain('Crop recognised from the photo: Rice (paddy)');
   expect(text).toContain(en.disease.lowConfidence);
   expect(missingKeys()).toEqual([]);
+});
+
+const buttonWith = text => [...container.querySelectorAll('button')].find(b => b.textContent.includes(text));
+
+test('chat answers a suggested question in Hindi and shows which data it checked', async () => {
+  api.sendChat.mockResolvedValue({ data: { reply: 'आज लासलगांव में प्याज़ ₹1,850 प्रति क्विंटल है।', tools_used: ['get_mandi_prices'], model: 'claude-opus-5-5' } });
+  localStorage.setItem('chat.place', 'Nashik, Maharashtra');
+  await renderAt('/chat', 'hi');
+  await flush();
+
+  const q = hi.chat.suggestions[0];
+  await act(async () => buttonWith(q).click());
+  await flush();
+
+  expect(api.sendChat).toHaveBeenCalledWith({ messages: [{ role: 'user', content: q }], lang: 'hi', place: 'Nashik, Maharashtra' });
+  const text = container.textContent;
+  expect(text).toContain(q);
+  expect(text).toContain('₹1,850 प्रति क्विंटल');
+  expect(text).toContain(hi.chat.tools.get_mandi_prices);
+  expect(text).toContain(hi.chat.disclaimer);
+  expect(missingKeys()).toEqual([]);
+  expect(JSON.parse(localStorage.getItem('chat.messages'))).toHaveLength(2);
+});
+
+test('chat keeps the question when the service is busy', async () => {
+  api.sendChat.mockRejectedValue({ response: { status: 429 } });
+  await renderAt('/chat', 'en');
+  await flush();
+  const q = en.chat.suggestions[1];
+  await act(async () => buttonWith(q).click());
+  await flush();
+
+  expect(container.textContent).toContain(en.chat.busy);
+  expect(container.querySelector('textarea').value).toBe(q);
+  expect(JSON.parse(localStorage.getItem('chat.messages'))).toEqual([]);
+});
+
+test('chat explains when the assistant is not set up', async () => {
+  api.getChatStatus.mockResolvedValue({ data: { available: false } });
+  await renderAt('/chat', 'en');
+  await flush();
+  expect(container.textContent).toContain(en.chat.unavailable);
+  expect(container.querySelector('textarea').disabled).toBe(true);
+  expect(buttonWith(en.chat.suggestions[0]).disabled).toBe(true);
 });

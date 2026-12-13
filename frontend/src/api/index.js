@@ -42,3 +42,9 @@ export const explainPrediction = (modelType, features) =>
   api.post('/explain_prediction', { model_type: modelType, features });
 
 export default api;
+
+/** Krishi Mitra chat. messages: [{ role: 'user'|'assistant', content }], last one the question. */
+export const sendChat = ({ messages, lang, place }) =>
+  api.post('/chat', { messages, lang, place: place || undefined }, { timeout: 120000 });
+/** Whether the chat assistant is set up on the server. */
+export const getChatStatus = () => api.get('/chat/status');

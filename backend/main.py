@@ -6,7 +6,7 @@ import os, logging
 
 load_dotenv()
 
-from routes import crop, yield_pred, disease, weather, explain, mandi, district_yield  # noqa: E402
+from routes import crop, yield_pred, disease, weather, explain, mandi, district_yield, chat  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -67,6 +67,7 @@ app.include_router(weather.router,    prefix="/api", tags=["Weather Advisory"])
 app.include_router(explain.router,    prefix="/api", tags=["Explainable AI"])
 app.include_router(mandi.router,      prefix="/api", tags=["Mandi Prices"])
 app.include_router(district_yield.router, prefix="/api", tags=["District Yield (India)"])
+app.include_router(chat.router,       prefix="/api", tags=["Chat Assistant"])
 
 
 @app.get("/")

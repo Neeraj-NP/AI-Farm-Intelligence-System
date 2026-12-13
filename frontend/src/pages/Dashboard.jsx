@@ -5,7 +5,7 @@ import {
   ArrowRight, Cpu, TrendingUp, Leaf, CloudSun, Zap,
   Activity, BrainCircuit, AlertTriangle, CheckCircle2,
   UserCheck, GraduationCap, Sprout, ChevronRight,
-  IndianRupee,
+  IndianRupee, MessageCircle,
 } from 'lucide-react';
 import {
   Chart, RadarController, RadialLinearScale,
@@ -24,6 +24,7 @@ const FEATURES = [
   { path: '/weather', Icon: CloudSun, color: '#7c3aed', bg: '#ede9fe', darkBg: 'rgba(167,139,250,0.1)' },
   { path: '/mandi', Icon: IndianRupee, color: '#ca8a04', bg: '#fef9c3', darkBg: 'rgba(250,204,21,0.1)' },
   { path: '/explain', Icon: BrainCircuit, color: '#0891b2', bg: '#e0f2fe', darkBg: 'rgba(34,211,238,0.1)' },
+  { path: '/chat', Icon: MessageCircle, color: '#15803d', bg: '#dcfce7', darkBg: 'rgba(74,222,128,0.1)' },
 ];
 
 const IMPACT_ICONS = ['🌍', '📉', '🤖', '⚡'];

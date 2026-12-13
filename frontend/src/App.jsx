@@ -10,6 +10,7 @@ import WeatherAdvisory from './pages/WeatherAdvisory';
 import Dashboard from './pages/Dashboard';
 import Explainability from './pages/Explainability';
 import MandiPrices from './pages/MandiPrices';
+import KrishiMitra from './pages/KrishiMitra';
 import './styles/App.css';
 
 const NAV = [
@@ -19,6 +20,7 @@ const NAV = [
   { to: '/disease', key: 'disease' },
   { to: '/weather', key: 'weather' },
   { to: '/mandi', key: 'mandi' },
+  { to: '/chat', key: 'chat' },
   { to: '/explain', key: 'explain' },
 ];
 
@@ -92,6 +94,7 @@ export default function App() {
               <Route path="/disease" element={<PW><DiseaseDetection /></PW>} />
               <Route path="/weather" element={<PW><WeatherAdvisory /></PW>} />
               <Route path="/mandi" element={<PW><MandiPrices /></PW>} />
+              <Route path="/chat" element={<PW><KrishiMitra /></PW>} />
               <Route path="/explain" element={<PW><Explainability /></PW>} />
             </Routes>
           </AnimatePresence>
