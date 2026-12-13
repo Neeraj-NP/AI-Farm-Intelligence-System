@@ -95,6 +95,7 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | `DATA_GOV_API_KEY` | Optional, for mandi prices ([free key](https://data.gov.in): sign up → My Account → API key). Without it a public demo key is used, which returns only partial results |
 | `ANTHROPIC_API_KEY` | For the chat assistant. Sign in once with `ant auth login` (Anthropic CLI, Claude Console account), or create a key at [platform.claude.com](https://platform.claude.com) and put it here. Without it the chat page explains that the assistant is not set up and the rest of the app works as before. Each question is billed to that Console account |
 | `CHAT_MODEL`, `CHAT_EFFORT` | Optional. Default `claude-opus-5-5` at effort `low`, which keeps answers short and quick |
+| `CHAT_PER_IP_PER_MIN`, `CHAT_PER_IP_PER_DAY`, `CHAT_DAILY_LIMIT` | Optional. Limits on chat questions, since each is billed to your Claude account. Defaults: 6 a minute and 100 a day per IP, 1000 a day in total |
 | `PORT` | Port for `python main.py` (default 8000) |
 | `FRONTEND_URL` | Deployed frontend URL(s), comma-separated, allowed by CORS |
 | `FRONTEND_ORIGIN_REGEX` | Optional regex for preview deployments |
