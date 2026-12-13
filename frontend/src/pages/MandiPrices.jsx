@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IndianRupee, MapPin, TrendingUp, TrendingDown, Minus, Info, CalendarDays } from 'lucide-react';
@@ -51,21 +51,32 @@ export default function MandiPrices() {
   const rupees = v => `₹${num(Math.round(v))}`;
   const perKg = v => t('mandi.perKg', { value: num(v / 100, { maximumFractionDigits: 2 }) });
 
+  // Only the latest request may update the page: a slow answer for an earlier crop
+  // must not replace the crop the farmer just picked.
+  const latest = useRef(0);
+  // Read messages through a ref so switching language does not refetch.
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const load = useCallback(async (c, s) => {
     if (!c) return;
+    const req = ++latest.current;
+    const t = tRef.current;
     setLoading(true); setError(''); setDistrict(''); setShowAll(false);
     try {
       const { data: d } = await getMandiPrices({ commodity: c, state: s || undefined });
+      if (req !== latest.current) return;
       setData(d);
     } catch (err) {
+      if (req !== latest.current) return;
       const status = err.response?.status;
       const msg = err.response?.data?.detail;
       setData(null);
       if (status === 500 && typeof msg === 'string' && msg.includes('DATA_GOV_API_KEY')) setError(t('mandi.keyInvalid'));
       else if (status === 502) setError(t('mandi.unavailable'));
       else setError(typeof msg === 'string' ? msg : t('common.backendDown'));
-    } finally { setLoading(false); }
-  }, [t]);
+    } finally { if (req === latest.current) setLoading(false); }
+  }, []);
 
   // Fetch whenever the crop or state changes, and remember the choice
   useEffect(() => {

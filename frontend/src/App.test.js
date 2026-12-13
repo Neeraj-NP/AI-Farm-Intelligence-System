@@ -347,3 +347,27 @@ test('phone tab bar opens "More" and goes to a page in Hindi', async () => {
   expect(more.getAttribute('aria-expanded')).toBe('false');
   expect(missingKeys()).toEqual([]);
 });
+
+test('mandi page shows the last crop picked even if an earlier answer arrives late', async () => {
+  const priced = (commodity, market, price) => ({
+    data: {
+      commodity, state: '', unit: 'INR/quintal', limited: false, stale: false,
+      records: [{ state: 'Punjab', district: 'Patiala', market, variety: 'Local', grade: 'FAQ', arrival_date: '2026-12-11', min_price: price, max_price: price, modal_price: price }],
+      summary: { reports: 1, markets: 1, highest: price, highest_market: market, highest_district: 'Patiala', lowest: price, median: price, latest_date: '2026-12-11' },
+    },
+  });
+  let finishWheat;
+  api.getMandiPrices.mockImplementation(({ commodity }) => (commodity === 'wheat'
+    ? new Promise(r => { finishWheat = () => r(priced('wheat', 'Wheat Mandi', 2650)); })
+    : Promise.resolve(priced('onion', 'Onion Mandi', 1800))));
+  await renderAt('/mandi', 'en');
+  const chip = name => [...container.querySelectorAll('button')].find(b => b.textContent === name);
+  await act(async () => chip(en.mandi.commodities.wheat).click());
+  await act(async () => chip(en.mandi.commodities.onion).click());
+  await flush();
+  await act(async () => finishWheat());
+  // let the result panel's exit/enter animation finish
+  await act(() => new Promise(r => setTimeout(r, 1000)));
+  expect(container.textContent).toContain('Onion Mandi');
+  expect(container.textContent).not.toContain('Wheat Mandi');
+});

@@ -57,26 +57,31 @@ export default function DistrictYield() {
     setCombos([]); setCombo(null); setResult(null);
     if (!state || !district || !districts.includes(district)) return;
     remember('dy.state', state); remember('dy.district', district);
+    let stale = false;                      // a later district choice replaces this one
     getDistrictCrops({ state, district })
       .then(r => {
+        if (stale) return;
         const opts = r.data.options;
         setCombos(opts);
         const last = stored('dy.combo');
         const keep = opts.find(o => `${o.crop}|${o.season}` === last);
         setCombo(keep || opts[0] || null);
       })
-      .catch(fail);
+      .catch(err => { if (!stale) fail(err); });
+    return () => { stale = true; };
   }, [state, district, districts]);
 
   // Forecast for the chosen crop/season
   useEffect(() => {
     if (!combo) return;
     remember('dy.combo', `${combo.crop}|${combo.season}`);
+    let stale = false;                      // a later crop choice replaces this one
     setLoading(true); setError(''); setResult(null);
     getDistrictForecast({ state, district, crop: combo.crop, season: combo.season })
-      .then(r => setResult(r.data))
-      .catch(err => { setResult(null); fail(err); })
-      .finally(() => setLoading(false));
+      .then(r => { if (!stale) setResult(r.data); })
+      .catch(err => { if (!stale) { setResult(null); fail(err); } })
+      .finally(() => { if (!stale) setLoading(false); });
+    return () => { stale = true; };
   }, [combo]);
 
   const cropName = k => t(`districtYield.crops.${k}`);

@@ -88,7 +88,8 @@ def _rainfall_insight(past: pd.DataFrame, weather, state, district, season):
     if weather is None or "rain_anom" not in past:
         return None
     w = weather[(weather["state"] == state) & (weather["district"] == district) & (weather["season"] == season)]
-    if w.empty:
+    normal = w["rain_normal"].dropna()
+    if normal.empty:                                     # no complete seasons in the normal period
         return None
     p = past.dropna(subset=["rain_anom", "mean3", "_ly"])
     change = np.exp(p["_ly"] - p["mean3"]) - 1          # yield versus the previous 3 seasons' average
@@ -99,11 +100,11 @@ def _rainfall_insight(past: pd.DataFrame, weather, state, district, season):
 
     by_year = w.set_index("year")
     return {
-        "normal_mm": round(float(w["rain_normal"].iloc[0])),
+        "normal_mm": round(float(normal.iloc[0])),
         "dry": group(p["rain_anom"] <= DRY),
         "wet": group(p["rain_anom"] >= WET),
-        "by_year": [{"year": int(y), "rain_mm": round(float(r.rain)), "pct_of_normal": round(float(r.rain / r.rain_normal * 100)) if r.rain_normal > 0 else None}
-                    for y, r in by_year.sort_index().iterrows() if y <= past["year"].max()],
+        "by_year": [{"year": int(y), "rain_mm": round(float(r.rain)), "pct_of_normal": round(float(r.rain / r.rain_normal * 100)) if pd.notna(r.rain_normal) and r.rain_normal > 0 else None}
+                    for y, r in by_year.sort_index().iterrows() if y <= past["year"].max() and pd.notna(r.rain)],
     }
 
 

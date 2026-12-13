@@ -130,3 +130,19 @@ def test_scenarios_set_rain_ratio():
     assert d["monsoon_anom"].iloc[0] == pytest.approx(np.log(0.8))
     assert d["temp_anom"].iloc[0] == 0.0
     assert f["rain_anom"].iloc[0] == 0.3                      # input untouched
+
+
+def test_rainfall_insight_without_a_rain_normal_is_skipped():
+    """A district with no complete seasons in the normal period must not crash the forecast."""
+    past = pd.DataFrame({"year": [2019, 2020, 2021], "rain_anom": [np.nan] * 3, "mean3": [1.0] * 3, "_ly": [1.0] * 3})
+    weather = pd.DataFrame({"state": "S", "district": "D", "season": "Kharif",
+                            "year": [2019, 2020, 2021], "rain": [600.0, np.nan, 700.0], "rain_normal": [np.nan] * 3})
+    assert route._rainfall_insight(past, weather, "S", "D", "Kharif") is None
+
+
+def test_rainfall_insight_skips_years_without_rain():
+    past = pd.DataFrame({"year": [2019, 2020, 2021], "rain_anom": [-0.3, 0.0, 0.3], "mean3": [1.0] * 3, "_ly": [1.0] * 3})
+    weather = pd.DataFrame({"state": "S", "district": "D", "season": "Kharif",
+                            "year": [2019, 2020, 2021], "rain": [600.0, np.nan, 700.0], "rain_normal": [650.0] * 3})
+    out = route._rainfall_insight(past, weather, "S", "D", "Kharif")
+    assert out["normal_mm"] == 650 and [y["year"] for y in out["by_year"]] == [2019, 2021]

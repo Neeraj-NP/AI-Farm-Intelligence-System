@@ -15,12 +15,15 @@ import difflib
 import json
 import logging
 import os
+import threading
+import time
+from collections import deque
 from datetime import date
 from typing import Literal, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from mandi_data import COMMODITIES, STATES as MANDI_STATES
 
@@ -29,10 +32,15 @@ router = APIRouter()
 
 MODEL = os.getenv("CHAT_MODEL") or "claude-opus-5-5"
 EFFORT = os.getenv("CHAT_EFFORT") or "low"         # chat: short answers, few tool calls
-MAX_TOKENS = 16000
+MAX_TOKENS = 8000                                 # replies are short; includes thinking
 MAX_STEPS = 6                                     # model calls per question (tool rounds)
 MAX_TURNS = 20                                    # history kept per request
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+USER_CHARS = 4000                                 # longest question accepted
+# Abuse limits: each question can make several model calls billed to the owner's key
+PER_IP_PER_MIN = int(os.getenv("CHAT_PER_IP_PER_MIN") or 6)
+PER_IP_PER_DAY = int(os.getenv("CHAT_PER_IP_PER_DAY") or 100)
+DAILY_LIMIT = int(os.getenv("CHAT_DAILY_LIMIT") or 1000)   # all users together
 
 SYSTEM = """You are Krishi Mitra, the farming assistant in the Krishi Buddy app, talking with farmers in India.
 
@@ -282,11 +290,19 @@ def has_credentials() -> bool:
 
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(..., min_length=1, max_length=4000)
+    # Assistant turns are the app's own earlier replies, which can be long
+    content: str = Field(..., min_length=1, max_length=20000)
+
+    @model_validator(mode="after")
+    def _question_length(self):
+        if self.role == "user" and len(self.content) > USER_CHARS:
+            raise ValueError(f"Question is too long (max {USER_CHARS} characters)")
+        return self
 
 
 class ChatInput(BaseModel):
-    messages: list[ChatTurn] = Field(..., min_length=1, max_length=60)
+    # The client sends recent history; anything past MAX_TURNS is dropped here, not rejected
+    messages: list[ChatTurn] = Field(..., min_length=1, max_length=200)
     lang: Literal["en", "hi"] = "en"
     place: Optional[str] = Field(None, max_length=120, description="Farmer's district/state, if known")
 
@@ -320,12 +336,47 @@ def build_messages(body: ChatInput) -> list[dict]:
     return msgs
 
 
+class RateLimiter:
+    """In-memory limits per client IP and for the whole server (one process)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.by_ip: dict[str, deque] = {}
+        self.day = None
+        self.today_total = 0
+
+    def check(self, ip: str, now: float | None = None) -> Optional[str]:
+        now = time.time() if now is None else now
+        with self.lock:
+            today = time.strftime("%Y-%m-%d", time.gmtime(now))
+            if today != self.day:
+                self.day, self.today_total, self.by_ip = today, 0, {}
+            if self.today_total >= DAILY_LIMIT:
+                return "day"
+            q = self.by_ip.setdefault(ip, deque())
+            if len(q) >= PER_IP_PER_DAY:
+                return "day"
+            if sum(1 for t in q if t > now - 60) >= PER_IP_PER_MIN:
+                return "minute"
+            q.append(now)
+            self.today_total += 1
+            return None
+
+
+limiter = RateLimiter()
+
+LIMITED = {
+    "minute": "Too many questions in a minute. Please wait a little and ask again.",
+    "day": "The assistant has reached today's question limit. Please try again tomorrow.",
+}
+
+
 REFUSAL = {"en": "Sorry, I can't help with that. Please ask me about farming, crops, weather or mandi prices.",
            "hi": "माफ़ कीजिए, मैं इसमें मदद नहीं कर सकता। कृपया खेती, फसल, मौसम या मंडी भाव के बारे में पूछें।"}
 
 
 @router.post("/chat", response_model=ChatOutput)
-async def chat(body: ChatInput):
+async def chat(body: ChatInput, request: Request):
     """Answer a farmer's question, calling the app's tools when live data is needed."""
     client = get_client()
     if client is None or not has_credentials():
@@ -333,15 +384,21 @@ async def chat(body: ChatInput):
     import anthropic
 
     messages = build_messages(body)
+    limited = limiter.check(request.client.host if request.client else "unknown")
+    if limited:
+        raise HTTPException(status_code=429, detail=LIMITED[limited])
     tools_used: list[str] = []
     response = None
     try:
-        for _ in range(MAX_STEPS):
+        for step in range(MAX_STEPS):
+            # On the last round the model must answer from what it has, not call more tools
+            last = step == MAX_STEPS - 1
             response = await client.beta.messages.create(
                 model=MODEL,
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM,
                 tools=TOOLS,
+                tool_choice={"type": "none"} if last else {"type": "auto"},
                 messages=messages,
                 output_config={"effort": EFFORT},
                 cache_control={"type": "ephemeral"},

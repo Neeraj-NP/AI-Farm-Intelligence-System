@@ -90,7 +90,10 @@ async def get_weather(
     if isinstance(current, Exception):
         raise HTTPException(status_code=502, detail="Could not reach the weather service.")
     _raise_for(current, where)
-    data = current.json()
+    try:
+        data = current.json()
+    except ValueError:
+        raise HTTPException(status_code=502, detail="The weather service sent an unreadable reply.")
 
     main, wind = data.get("main", {}), data.get("wind", {})
     w0 = (data.get("weather") or [{}])[0]
@@ -98,8 +101,13 @@ async def get_weather(
 
     # The forecast is a bonus: if it fails we still return current conditions.
     days = []
+    fc = None
     if not isinstance(forecast, Exception) and forecast.status_code == 200:
-        fc = forecast.json()
+        try:
+            fc = forecast.json()
+        except ValueError:
+            pass                                         # unreadable forecast: show current conditions only
+    if fc is not None:
         days = summarize_forecast(fc.get("list", []),
                                   (fc.get("city") or {}).get("timezone", data.get("timezone", 0)),
                                   lang=lang)

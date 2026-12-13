@@ -123,3 +123,55 @@ def test_district_yield_tool_uses_real_data():
     assert 10 < out["forecast"]["expected"] < 40           # Ludhiana wheat is ~20 q/acre
     with pytest.raises(chat.ToolError, match="Crops with data"):
         chat._district_yield({"state": "Punjab", "district": "Ludhiana", "crop": "coffee"})
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits(monkeypatch):
+    monkeypatch.setattr(chat, "limiter", chat.RateLimiter())
+
+
+def test_long_history_and_long_replies_are_accepted(make_client):
+    """A long chat (over 60 messages) with a long earlier reply still gets an answer."""
+    fake = FakeClaude(reply(text("ठीक है")))
+    turns = []
+    for i in range(40):
+        turns += [{"role": "user", "content": f"सवाल {i}"}, {"role": "assistant", "content": "जवाब " * 1500}]
+    turns.append({"role": "user", "content": "आख़िरी सवाल"})
+    r = make_client(fake).post("/api/chat", json={"messages": turns, "lang": "hi"})
+    assert r.status_code == 200, r.text
+    assert len(fake.calls[0]["messages"]) <= chat.MAX_TURNS
+
+
+def test_overlong_question_is_rejected(make_client):
+    r = ask(make_client(FakeClaude()), "x" * (chat.USER_CHARS + 1))
+    assert r.status_code == 422
+
+
+def test_last_round_must_answer_without_tools(make_client, monkeypatch):
+    async def fake_tool(name, args, lang):
+        return {"ok": True}
+
+    monkeypatch.setattr(chat, "run_tool", fake_tool)
+    rounds = [reply(text("checking"), tool_use("get_weather", {"city": "Pune"}, f"tu_{i}"), stop="tool_use")
+              for i in range(chat.MAX_STEPS - 1)]
+    fake = FakeClaude(*rounds, reply(text("Final answer from the data.")))
+    r = ask(make_client(fake), "weather everywhere?")
+    assert r.json()["reply"] == "Final answer from the data."
+    choices = [c["tool_choice"]["type"] for c in fake.calls]
+    assert choices == ["auto"] * (chat.MAX_STEPS - 1) + ["none"]
+
+
+def test_questions_are_rate_limited(make_client, monkeypatch):
+    monkeypatch.setattr(chat, "PER_IP_PER_MIN", 2)
+    fake = FakeClaude(*[reply(text("ok")) for _ in range(3)])
+    c = make_client(fake)
+    assert [ask(c, "q").status_code for _ in range(3)] == [200, 200, 429]
+    assert len(fake.calls) == 2
+
+
+def test_daily_limit_covers_all_users():
+    lim = chat.RateLimiter()
+    t0 = 1_800_000_000
+    results = [lim.check(f"10.0.0.{i}", now=t0 + i) for i in range(chat.DAILY_LIMIT + 1)]
+    assert results[:-1] == [None] * chat.DAILY_LIMIT and results[-1] == "day"
+    assert lim.check("10.0.0.1", now=t0 + 86400) is None          # resets the next day

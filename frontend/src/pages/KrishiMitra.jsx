@@ -7,6 +7,7 @@ import { useI18n } from '../i18n';
 const HISTORY_KEY = 'chat.messages';
 const PLACE_KEY = 'chat.place';
 const KEEP = 40;                 // messages remembered on this device
+const SEND = 20;                 // recent messages sent with each question (server keeps 20)
 
 const card = { background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' };
 const label = 'text-[11px] font-bold uppercase tracking-widest font-display';
@@ -38,12 +39,12 @@ export default function KrishiMitra() {
   const ask = async (text) => {
     const q = text.trim();
     if (!q || loading) return;
-    const next = [...messages, { role: 'user', content: q }];
+    const next = [...messages, { role: 'user', content: q }].slice(-KEEP);
     setMessages(next); setInput(''); setError(''); setLoading(true);
     try {
-      const history = next.map(({ role, content }) => ({ role, content }));
+      const history = next.slice(-SEND).map(({ role, content }) => ({ role, content }));
       const { data } = await sendChat({ messages: history, lang, place: place.trim() });
-      setMessages(m => [...m, { role: 'assistant', content: data.reply, tools: data.tools_used }]);
+      setMessages(m => [...m, { role: 'assistant', content: data.reply, tools: data.tools_used }].slice(-KEEP));
     } catch (err) {
       const s = err.response?.status;
       if (s === 503) { setAvailable(false); setError(t('chat.unavailable')); }

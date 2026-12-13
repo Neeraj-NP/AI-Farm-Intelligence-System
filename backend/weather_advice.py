@@ -95,8 +95,8 @@ T = {
         "hi": "{day} बहुत गर्मी (अधिकतम {t}°C) — सुबह या शाम सिंचाई करें, दोपहर में खेत का काम न करें।",
     },
     "fc_frost": {
-        "en": "Frost risk {day} night (down to {t}°C) — cover seedlings and irrigate lightly in the evening.",
-        "hi": "{day} रात पाले का ख़तरा (न्यूनतम {t}°C) — छोटे पौधों को ढकें और शाम को हल्की सिंचाई करें।",
+        "en": "Frost risk {night} (down to {t}°C) — cover seedlings and irrigate lightly in the evening.",
+        "hi": "{night} पाले का ख़तरा (न्यूनतम {t}°C) — छोटे पौधों को ढकें और शाम को हल्की सिंचाई करें।",
     },
     "fc_spray_window": {
         "en": "Good spraying window {day} — dry with light wind.",
@@ -240,6 +240,16 @@ def _when(day: dict, lang: str) -> str:
     return words["on"].format(d=day["day_label"])
 
 
+def _night(day: dict, lang: str) -> str:
+    """'tonight' / 'tomorrow night' / 'Friday night' (Hindi: आज रात / कल रात / शुक्रवार रात)."""
+    hi = lang == "hi"
+    if day["_offset"] == 0:
+        return "आज रात" if hi else "tonight"
+    if day["_offset"] == 1:
+        return "कल रात" if hi else "tomorrow night"
+    return f"{day['day_label']} रात" if hi else f"{day['day_label']} night"
+
+
 def advise_forecast(days: list[dict], lang: str = "en", limit: int = 5) -> list[dict]:
     """Forward-looking advice from summarize_forecast() output."""
     if not days:
@@ -263,7 +273,7 @@ def advise_forecast(days: list[dict], lang: str = "en", limit: int = 5) -> list[
 
     cold = next((d for d in days if d["temp_min"] <= 4), None)
     if cold:
-        out.append(_adv("frost", "fc_frost", lang, day=_when(cold, lang), t=round(cold["temp_min"])))
+        out.append(_adv("frost", "fc_frost", lang, night=_night(cold, lang), t=round(cold["temp_min"])))
 
     for i in range(len(days) - 1):
         if days[i]["humidity"] >= 85 and days[i + 1]["humidity"] >= 85:

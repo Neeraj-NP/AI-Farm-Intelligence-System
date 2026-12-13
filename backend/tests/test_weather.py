@@ -175,3 +175,40 @@ def test_endpoint_requires_location(client):
 
 def test_endpoint_rejects_unknown_lang(client):
     assert client.get("/api/weather", params={"city": "Pune", "lang": "fr"}).status_code == 422
+
+
+@pytest.mark.parametrize("offset,lang,phrase", [
+    (0, "en", "Frost risk tonight"), (1, "en", "Frost risk tomorrow night"),
+    (0, "hi", "आज रात पाले का ख़तरा"), (1, "hi", "कल रात पाले का ख़तरा"),
+])
+def test_frost_names_the_night(offset, lang, phrase):
+    days = days_of([slot(offset, 3, tmin=2)], lang=lang)
+    frost = next(a for a in wa.advise_forecast(days, lang=lang) if a["type"] == "frost")
+    assert frost["text"].startswith(phrase), frost["text"]
+
+
+def test_frost_on_a_later_day_in_hindi_has_no_ko():
+    days = days_of([slot(0, 12), slot(3, 3, tmin=2)], lang="hi")
+    frost = next(a for a in wa.advise_forecast(days, lang="hi") if a["type"] == "frost")
+    assert frost["text"].startswith(f"{days[-1]['day_label']} रात") and "को रात" not in frost["text"]
+
+
+def test_endpoint_survives_unreadable_forecast(client, monkeypatch):
+    owm, _ = fake_owm()
+
+    async def broken_forecast(c, path, params):
+        if path == "forecast":
+            return httpx.Response(200, text="<html>maintenance</html>")
+        return await owm(c, path, params)
+
+    monkeypatch.setattr(weather_route, "_owm", broken_forecast)
+    r = client.get("/api/weather", params={"city": "Pune"})
+    assert r.status_code == 200 and r.json()["forecast"] == []
+
+
+def test_endpoint_unreadable_current_is_502(client, monkeypatch):
+    async def broken(c, path, params):
+        return httpx.Response(200, text="not json")
+
+    monkeypatch.setattr(weather_route, "_owm", broken)
+    assert client.get("/api/weather", params={"city": "Pune"}).status_code == 502
