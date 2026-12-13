@@ -21,3 +21,7 @@ Thumbs.db
 
 # Large downloaded datasets (re-downloaded by the training scripts)
 data/raw/
+
+# Kaggle run logs
+ml_training/kaggle_disease/last_run.log
+ml_training/kaggle_disease/runner.out

@@ -124,25 +124,24 @@ expect_status("disease with non-image bytes", requests.post(f"{BASE}/detect_dise
 
 # ── 6. Disease detection ─────────────────────────────────────
 print("\n[6] Disease detection")
-model_path = os.path.join(os.path.dirname(__file__), "..", "ml_models", "disease_model.pth")
+model_path = os.path.join(os.path.dirname(__file__), "..", "ml_models", "disease_india_model.pth")
 if os.path.exists(model_path):
-    # Create a tiny dummy 224x224 image to test the endpoint
     try:
         from PIL import Image
         import io
-        img = Image.new("RGB", (224, 224), color=(100, 150, 80))
+        img = Image.new("RGB", (300, 300), color=(100, 150, 80))
         buf = io.BytesIO()
         img.save(buf, format="JPEG")
         buf.seek(0)
-        r = requests.post(f"{BASE}/detect_disease",
-                          files={"file": ("test_leaf.jpg", buf, "image/jpeg")},
-                          timeout=30)
-        check("POST /detect_disease", r, ["disease", "confidence", "top_3"])
+        r = requests.post(f"{BASE}/detect_disease", files={"file": ("test_leaf.jpg", buf, "image/jpeg")},
+                          data={"crop": "rice"}, timeout=30)
+        check("POST /detect_disease (crop=rice)", r, ["crop", "disease", "confidence", "top_3", "crop_match"])
+        check("GET /disease/crops", requests.get(f"{BASE}/disease/crops", timeout=15), ["crops"])
     except ImportError:
         print("  SKIP — Pillow not installed (pip install Pillow)")
 else:
-    print(f"  SKIP — disease_model.pth not found at {model_path}")
-    print("         Complete Colab training first, then place .pth in ml_models/")
+    print(f"  SKIP — disease_india_model.pth not found at {model_path}")
+    print("         Train it with: python ml_training/kaggle_disease/run_kaggle.py")
 
 # ── 7. Weather ────────────────────────────────────────────────
 print("\n[7] Weather advisory")

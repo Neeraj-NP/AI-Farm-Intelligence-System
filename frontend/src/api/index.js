@@ -16,11 +16,15 @@ export const predictCrop = (data) => api.post('/predict_crop', data);
 export const predictYield = (data) => api.post('/predict_yield', data);
 export const getSupportedCrops = () => api.get('/supported_crops');
 
-export const detectDisease = (imageFile) => {
+/** Leaf photo -> likely disease. crop (e.g. 'rice') limits the answer to that crop's diseases. */
+export const detectDisease = (imageFile, crop) => {
   const formData = new FormData();
   formData.append('file', imageFile);
+  if (crop) formData.append('crop', crop);
   return api.post('/detect_disease', formData);
 };
+/** Crops the disease model knows, with their diseases and test accuracy. */
+export const getDiseaseCrops = () => api.get('/disease/crops');
 
 /** Weather + 5-day forecast. Pass { city } or { lat, lon }; lang is 'en' or 'hi'. */
 export const getWeather = ({ city, lat, lon, lang = 'en' }) =>

@@ -1,0 +1,543 @@
+{
+ "arch": "efficientnet_b2",
+ "img": 260,
+ "resize": 288,
+ "classes": [
+  {
+   "crop": "apple",
+   "disease": "black rot"
+  },
+  {
+   "crop": "apple",
+   "disease": "healthy"
+  },
+  {
+   "crop": "apple",
+   "disease": "mosaic virus"
+  },
+  {
+   "crop": "apple",
+   "disease": "rust"
+  },
+  {
+   "crop": "apple",
+   "disease": "scab"
+  },
+  {
+   "crop": "banana",
+   "disease": "anthracnose"
+  },
+  {
+   "crop": "banana",
+   "disease": "black leaf streak"
+  },
+  {
+   "crop": "banana",
+   "disease": "bract mosaic virus"
+  },
+  {
+   "crop": "banana",
+   "disease": "bunchy top"
+  },
+  {
+   "crop": "banana",
+   "disease": "cigar end rot"
+  },
+  {
+   "crop": "banana",
+   "disease": "cordana"
+  },
+  {
+   "crop": "banana",
+   "disease": "healthy"
+  },
+  {
+   "crop": "banana",
+   "disease": "insect pest"
+  },
+  {
+   "crop": "banana",
+   "disease": "moko"
+  },
+  {
+   "crop": "banana",
+   "disease": "panama"
+  },
+  {
+   "crop": "banana",
+   "disease": "pestalotiopsis"
+  },
+  {
+   "crop": "banana",
+   "disease": "sigatoka"
+  },
+  {
+   "crop": "banana",
+   "disease": "yb sigatoka"
+  },
+  {
+   "crop": "bean",
+   "disease": "halo blight"
+  },
+  {
+   "crop": "bean",
+   "disease": "mosaic virus"
+  },
+  {
+   "crop": "bean",
+   "disease": "rust"
+  },
+  {
+   "crop": "blackgram",
+   "disease": "anthracnose"
+  },
+  {
+   "crop": "blackgram",
+   "disease": "healthy"
+  },
+  {
+   "crop": "blackgram",
+   "disease": "leaf crinkle"
+  },
+  {
+   "crop": "blackgram",
+   "disease": "powdery mildew"
+  },
+  {
+   "crop": "blackgram",
+   "disease": "yellow mosaic"
+  },
+  {
+   "crop": "brinjal",
+   "disease": "cercospora leaf spot"
+  },
+  {
+   "crop": "brinjal",
+   "disease": "phomopsis fruit rot"
+  },
+  {
+   "crop": "cabbage",
+   "disease": "alternaria leaf spot"
+  },
+  {
+   "crop": "cabbage",
+   "disease": "black rot"
+  },
+  {
+   "crop": "cabbage",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "capsicum",
+   "disease": "bacterial spot"
+  },
+  {
+   "crop": "capsicum",
+   "disease": "blossom end rot"
+  },
+  {
+   "crop": "capsicum",
+   "disease": "healthy"
+  },
+  {
+   "crop": "cauliflower",
+   "disease": "bacterial spot rot"
+  },
+  {
+   "crop": "cauliflower",
+   "disease": "black rot"
+  },
+  {
+   "crop": "cauliflower",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "cauliflower",
+   "disease": "healthy"
+  },
+  {
+   "crop": "chilli",
+   "disease": "anthracnose"
+  },
+  {
+   "crop": "chilli",
+   "disease": "healthy"
+  },
+  {
+   "crop": "chilli",
+   "disease": "leaf curl"
+  },
+  {
+   "crop": "chilli",
+   "disease": "leaf spot"
+  },
+  {
+   "crop": "chilli",
+   "disease": "whitefly"
+  },
+  {
+   "crop": "chilli",
+   "disease": "yellowing"
+  },
+  {
+   "crop": "citrus",
+   "disease": "canker"
+  },
+  {
+   "crop": "citrus",
+   "disease": "greening disease"
+  },
+  {
+   "crop": "coffee",
+   "disease": "berry blotch"
+  },
+  {
+   "crop": "coffee",
+   "disease": "leaf rust"
+  },
+  {
+   "crop": "cotton",
+   "disease": "bacterial blight"
+  },
+  {
+   "crop": "cotton",
+   "disease": "fusarium wilt"
+  },
+  {
+   "crop": "cotton",
+   "disease": "healthy"
+  },
+  {
+   "crop": "cotton",
+   "disease": "herbicide growth damage"
+  },
+  {
+   "crop": "cotton",
+   "disease": "jassids"
+  },
+  {
+   "crop": "cotton",
+   "disease": "leaf curl virus"
+  },
+  {
+   "crop": "cotton",
+   "disease": "leaf reddening"
+  },
+  {
+   "crop": "cotton",
+   "disease": "leaf variegation"
+  },
+  {
+   "crop": "cucumber",
+   "disease": "angular leaf spot"
+  },
+  {
+   "crop": "cucumber",
+   "disease": "bacterial wilt"
+  },
+  {
+   "crop": "cucumber",
+   "disease": "powdery mildew"
+  },
+  {
+   "crop": "garlic",
+   "disease": "leaf blight"
+  },
+  {
+   "crop": "garlic",
+   "disease": "rust"
+  },
+  {
+   "crop": "grape",
+   "disease": "black rot"
+  },
+  {
+   "crop": "grape",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "grape",
+   "disease": "healthy"
+  },
+  {
+   "crop": "grape",
+   "disease": "leaf spot"
+  },
+  {
+   "crop": "grape",
+   "disease": "leafroll disease"
+  },
+  {
+   "crop": "groundnut",
+   "disease": "early leaf spot"
+  },
+  {
+   "crop": "groundnut",
+   "disease": "healthy"
+  },
+  {
+   "crop": "groundnut",
+   "disease": "late leaf spot"
+  },
+  {
+   "crop": "groundnut",
+   "disease": "nutrition deficiency"
+  },
+  {
+   "crop": "groundnut",
+   "disease": "rust"
+  },
+  {
+   "crop": "maize",
+   "disease": "common rust"
+  },
+  {
+   "crop": "maize",
+   "disease": "gray leaf spot"
+  },
+  {
+   "crop": "maize",
+   "disease": "northern leaf blight"
+  },
+  {
+   "crop": "maize",
+   "disease": "smut"
+  },
+  {
+   "crop": "potato",
+   "disease": "early blight"
+  },
+  {
+   "crop": "potato",
+   "disease": "healthy"
+  },
+  {
+   "crop": "potato",
+   "disease": "late blight"
+  },
+  {
+   "crop": "radish",
+   "disease": "black leaf spot"
+  },
+  {
+   "crop": "radish",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "radish",
+   "disease": "flea beetle"
+  },
+  {
+   "crop": "radish",
+   "disease": "healthy"
+  },
+  {
+   "crop": "radish",
+   "disease": "mosaic"
+  },
+  {
+   "crop": "rice",
+   "disease": "bacterial blight"
+  },
+  {
+   "crop": "rice",
+   "disease": "bacterial leaf streak"
+  },
+  {
+   "crop": "rice",
+   "disease": "bacterial panicle blight"
+  },
+  {
+   "crop": "rice",
+   "disease": "blast"
+  },
+  {
+   "crop": "rice",
+   "disease": "brown spot"
+  },
+  {
+   "crop": "rice",
+   "disease": "dead heart"
+  },
+  {
+   "crop": "rice",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "rice",
+   "disease": "healthy"
+  },
+  {
+   "crop": "rice",
+   "disease": "hispa"
+  },
+  {
+   "crop": "rice",
+   "disease": "neck blast"
+  },
+  {
+   "crop": "rice",
+   "disease": "sheath blight"
+  },
+  {
+   "crop": "rice",
+   "disease": "tungro"
+  },
+  {
+   "crop": "soybean",
+   "disease": "bacterial blight"
+  },
+  {
+   "crop": "soybean",
+   "disease": "brown spot"
+  },
+  {
+   "crop": "soybean",
+   "disease": "downy mildew"
+  },
+  {
+   "crop": "soybean",
+   "disease": "frog eye leaf spot"
+  },
+  {
+   "crop": "soybean",
+   "disease": "healthy"
+  },
+  {
+   "crop": "soybean",
+   "disease": "mosaic"
+  },
+  {
+   "crop": "soybean",
+   "disease": "rust"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "bacterial blight"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "healthy"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "mosaic"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "red rot"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "rust"
+  },
+  {
+   "crop": "sugarcane",
+   "disease": "yellow leaf"
+  },
+  {
+   "crop": "tomato",
+   "disease": "bacterial spot"
+  },
+  {
+   "crop": "tomato",
+   "disease": "early blight"
+  },
+  {
+   "crop": "tomato",
+   "disease": "healthy"
+  },
+  {
+   "crop": "tomato",
+   "disease": "late blight"
+  },
+  {
+   "crop": "tomato",
+   "disease": "leaf mold"
+  },
+  {
+   "crop": "tomato",
+   "disease": "mosaic virus"
+  },
+  {
+   "crop": "tomato",
+   "disease": "septoria leaf spot"
+  },
+  {
+   "crop": "tomato",
+   "disease": "spider mites"
+  },
+  {
+   "crop": "tomato",
+   "disease": "target spot"
+  },
+  {
+   "crop": "tomato",
+   "disease": "yellow leaf curl virus"
+  },
+  {
+   "crop": "wheat",
+   "disease": "aphid"
+  },
+  {
+   "crop": "wheat",
+   "disease": "black chaff"
+  },
+  {
+   "crop": "wheat",
+   "disease": "blast"
+  },
+  {
+   "crop": "wheat",
+   "disease": "common root rot"
+  },
+  {
+   "crop": "wheat",
+   "disease": "head scab"
+  },
+  {
+   "crop": "wheat",
+   "disease": "healthy"
+  },
+  {
+   "crop": "wheat",
+   "disease": "leaf blight"
+  },
+  {
+   "crop": "wheat",
+   "disease": "leaf rust"
+  },
+  {
+   "crop": "wheat",
+   "disease": "mite"
+  },
+  {
+   "crop": "wheat",
+   "disease": "powdery mildew"
+  },
+  {
+   "crop": "wheat",
+   "disease": "septoria"
+  },
+  {
+   "crop": "wheat",
+   "disease": "smut"
+  },
+  {
+   "crop": "wheat",
+   "disease": "stem fly"
+  },
+  {
+   "crop": "wheat",
+   "disease": "stem rust"
+  },
+  {
+   "crop": "wheat",
+   "disease": "tan spot"
+  },
+  {
+   "crop": "wheat",
+   "disease": "yellow rust"
+  }
+ ]
+}

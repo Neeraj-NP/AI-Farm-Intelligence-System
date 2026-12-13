@@ -1,0 +1,1382 @@
+{
+ "test_images": 9029,
+ "classes": 134,
+ "crops": 24,
+ "accuracy_all_classes": 93.02,
+ "accuracy_within_crop": 94.5,
+ "top3_within_crop": 98.87,
+ "per_crop": {
+  "apple": {
+   "n": 81,
+   "within_crop": 91.36
+  },
+  "banana": {
+   "n": 945,
+   "within_crop": 98.62
+  },
+  "bean": {
+   "n": 21,
+   "within_crop": 85.71
+  },
+  "blackgram": {
+   "n": 101,
+   "within_crop": 100.0
+  },
+  "brinjal": {
+   "n": 9,
+   "within_crop": 88.89
+  },
+  "cabbage": {
+   "n": 23,
+   "within_crop": 86.96
+  },
+  "capsicum": {
+   "n": 276,
+   "within_crop": 98.91
+  },
+  "cauliflower": {
+   "n": 63,
+   "within_crop": 100.0
+  },
+  "chilli": {
+   "n": 100,
+   "within_crop": 92.0
+  },
+  "citrus": {
+   "n": 53,
+   "within_crop": 100.0
+  },
+  "coffee": {
+   "n": 24,
+   "within_crop": 100.0
+  },
+  "cotton": {
+   "n": 544,
+   "within_crop": 98.16
+  },
+  "cucumber": {
+   "n": 48,
+   "within_crop": 100.0
+  },
+  "garlic": {
+   "n": 19,
+   "within_crop": 89.47
+  },
+  "grape": {
+   "n": 67,
+   "within_crop": 85.07
+  },
+  "groundnut": {
+   "n": 846,
+   "within_crop": 100.0
+  },
+  "maize": {
+   "n": 94,
+   "within_crop": 81.91
+  },
+  "potato": {
+   "n": 258,
+   "within_crop": 97.29
+  },
+  "radish": {
+   "n": 272,
+   "within_crop": 100.0
+  },
+  "rice": {
+   "n": 1652,
+   "within_crop": 93.52
+  },
+  "soybean": {
+   "n": 71,
+   "within_crop": 88.73
+  },
+  "sugarcane": {
+   "n": 366,
+   "within_crop": 96.17
+  },
+  "tomato": {
+   "n": 1756,
+   "within_crop": 96.87
+  },
+  "wheat": {
+   "n": 1340,
+   "within_crop": 82.91
+  }
+ },
+ "per_source": {
+  "CottonLeafDisease": {
+   "n": 227,
+   "within_crop": 98.68
+  },
+  "Multicrop": {
+   "n": 2178,
+   "within_crop": 99.4
+  },
+  "PlantDoc-Dataset": {
+   "n": 188,
+   "within_crop": 76.6
+  },
+  "PlantVillageDataset": {
+   "n": 2070,
+   "within_crop": 99.57
+  },
+  "SAR-CLD-2024": {
+   "n": 317,
+   "within_crop": 97.79
+  },
+  "SugarcaneMaharashtra": {
+   "n": 320,
+   "within_crop": 97.5
+  },
+  "TopAgriIndia": {
+   "n": 909,
+   "within_crop": 94.17
+  },
+  "WheatPlantDiseases": {
+   "n": 937,
+   "within_crop": 78.87
+  },
+  "blackgram": {
+   "n": 101,
+   "within_crop": 100.0
+  },
+  "paddy-disease-classification": {
+   "n": 1024,
+   "within_crop": 93.95
+  },
+  "plantseg": {
+   "n": 758,
+   "within_crop": 86.81
+  }
+ },
+ "per_class": {
+  "apple / black rot": {
+   "n": 7,
+   "recall": 57.14,
+   "confused_with": [
+    [
+     "scab",
+     3
+    ]
+   ]
+  },
+  "apple / healthy": {
+   "n": 9,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "apple / mosaic virus": {
+   "n": 8,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "apple / rust": {
+   "n": 23,
+   "recall": 91.3,
+   "confused_with": [
+    [
+     "mosaic virus",
+     1
+    ],
+    [
+     "scab",
+     1
+    ]
+   ]
+  },
+  "apple / scab": {
+   "n": 34,
+   "recall": 94.12,
+   "confused_with": [
+    [
+     "rust",
+     1
+    ],
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "banana / anthracnose": {
+   "n": 6,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / black leaf streak": {
+   "n": 15,
+   "recall": 66.67,
+   "confused_with": [
+    [
+     "yb sigatoka",
+     4
+    ],
+    [
+     "cigar end rot",
+     1
+    ]
+   ]
+  },
+  "banana / bract mosaic virus": {
+   "n": 40,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / bunchy top": {
+   "n": 14,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / cigar end rot": {
+   "n": 5,
+   "recall": 80.0,
+   "confused_with": [
+    [
+     "anthracnose",
+     1
+    ]
+   ]
+  },
+  "banana / cordana": {
+   "n": 57,
+   "recall": 98.25,
+   "confused_with": [
+    [
+     "sigatoka",
+     1
+    ]
+   ]
+  },
+  "banana / healthy": {
+   "n": 108,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / insect pest": {
+   "n": 69,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / moko": {
+   "n": 45,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / panama": {
+   "n": 116,
+   "recall": 98.28,
+   "confused_with": [
+    [
+     "black leaf streak",
+     2
+    ]
+   ]
+  },
+  "banana / pestalotiopsis": {
+   "n": 56,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / sigatoka": {
+   "n": 136,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "banana / yb sigatoka": {
+   "n": 278,
+   "recall": 98.56,
+   "confused_with": [
+    [
+     "panama",
+     2
+    ],
+    [
+     "black leaf streak",
+     1
+    ]
+   ]
+  },
+  "bean / halo blight": {
+   "n": 4,
+   "recall": 50.0,
+   "confused_with": [
+    [
+     "rust",
+     1
+    ],
+    [
+     "mosaic virus",
+     1
+    ]
+   ]
+  },
+  "bean / mosaic virus": {
+   "n": 5,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "bean / rust": {
+   "n": 12,
+   "recall": 91.67,
+   "confused_with": [
+    [
+     "mosaic virus",
+     1
+    ]
+   ]
+  },
+  "blackgram / anthracnose": {
+   "n": 23,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "blackgram / healthy": {
+   "n": 22,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "blackgram / leaf crinkle": {
+   "n": 15,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "blackgram / powdery mildew": {
+   "n": 18,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "blackgram / yellow mosaic": {
+   "n": 23,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "brinjal / cercospora leaf spot": {
+   "n": 5,
+   "recall": 80.0,
+   "confused_with": [
+    [
+     "phomopsis fruit rot",
+     1
+    ]
+   ]
+  },
+  "brinjal / phomopsis fruit rot": {
+   "n": 4,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cabbage / alternaria leaf spot": {
+   "n": 4,
+   "recall": 25.0,
+   "confused_with": [
+    [
+     "black rot",
+     2
+    ],
+    [
+     "downy mildew",
+     1
+    ]
+   ]
+  },
+  "cabbage / black rot": {
+   "n": 11,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cabbage / downy mildew": {
+   "n": 8,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "capsicum / bacterial spot": {
+   "n": 112,
+   "recall": 99.11,
+   "confused_with": [
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "capsicum / blossom end rot": {
+   "n": 10,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "capsicum / healthy": {
+   "n": 154,
+   "recall": 98.7,
+   "confused_with": [
+    [
+     "bacterial spot",
+     1
+    ],
+    [
+     "blossom end rot",
+     1
+    ]
+   ]
+  },
+  "cauliflower / bacterial spot rot": {
+   "n": 17,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cauliflower / black rot": {
+   "n": 9,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cauliflower / downy mildew": {
+   "n": 16,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cauliflower / healthy": {
+   "n": 21,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "chilli / anthracnose": {
+   "n": 20,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "chilli / healthy": {
+   "n": 51,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "chilli / leaf curl": {
+   "n": 7,
+   "recall": 57.14,
+   "confused_with": [
+    [
+     "whitefly",
+     2
+    ],
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "chilli / leaf spot": {
+   "n": 7,
+   "recall": 85.71,
+   "confused_with": [
+    [
+     "yellowing",
+     1
+    ]
+   ]
+  },
+  "chilli / whitefly": {
+   "n": 9,
+   "recall": 77.78,
+   "confused_with": [
+    [
+     "leaf spot",
+     1
+    ],
+    [
+     "leaf curl",
+     1
+    ]
+   ]
+  },
+  "chilli / yellowing": {
+   "n": 6,
+   "recall": 66.67,
+   "confused_with": [
+    [
+     "leaf curl",
+     2
+    ]
+   ]
+  },
+  "citrus / canker": {
+   "n": 39,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "citrus / greening disease": {
+   "n": 14,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "coffee / berry blotch": {
+   "n": 8,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "coffee / leaf rust": {
+   "n": 16,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cotton / bacterial blight": {
+   "n": 95,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cotton / fusarium wilt": {
+   "n": 66,
+   "recall": 98.48,
+   "confused_with": [
+    [
+     "herbicide growth damage",
+     1
+    ]
+   ]
+  },
+  "cotton / healthy": {
+   "n": 95,
+   "recall": 95.79,
+   "confused_with": [
+    [
+     "leaf curl virus",
+     2
+    ],
+    [
+     "fusarium wilt",
+     2
+    ]
+   ]
+  },
+  "cotton / herbicide growth damage": {
+   "n": 38,
+   "recall": 97.37,
+   "confused_with": [
+    [
+     "leaf curl virus",
+     1
+    ]
+   ]
+  },
+  "cotton / jassids": {
+   "n": 25,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cotton / leaf curl virus": {
+   "n": 117,
+   "recall": 99.15,
+   "confused_with": [
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "cotton / leaf reddening": {
+   "n": 90,
+   "recall": 96.67,
+   "confused_with": [
+    [
+     "leaf variegation",
+     2
+    ],
+    [
+     "jassids",
+     1
+    ]
+   ]
+  },
+  "cotton / leaf variegation": {
+   "n": 18,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cucumber / angular leaf spot": {
+   "n": 19,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cucumber / bacterial wilt": {
+   "n": 10,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "cucumber / powdery mildew": {
+   "n": 19,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "garlic / leaf blight": {
+   "n": 8,
+   "recall": 87.5,
+   "confused_with": [
+    [
+     "rust",
+     1
+    ]
+   ]
+  },
+  "garlic / rust": {
+   "n": 11,
+   "recall": 90.91,
+   "confused_with": [
+    [
+     "leaf blight",
+     1
+    ]
+   ]
+  },
+  "grape / black rot": {
+   "n": 18,
+   "recall": 94.44,
+   "confused_with": [
+    [
+     "downy mildew",
+     1
+    ]
+   ]
+  },
+  "grape / downy mildew": {
+   "n": 28,
+   "recall": 89.29,
+   "confused_with": [
+    [
+     "black rot",
+     2
+    ],
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "grape / healthy": {
+   "n": 7,
+   "recall": 71.43,
+   "confused_with": [
+    [
+     "black rot",
+     2
+    ]
+   ]
+  },
+  "grape / leaf spot": {
+   "n": 8,
+   "recall": 50.0,
+   "confused_with": [
+    [
+     "downy mildew",
+     2
+    ],
+    [
+     "black rot",
+     2
+    ]
+   ]
+  },
+  "grape / leafroll disease": {
+   "n": 6,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "groundnut / early leaf spot": {
+   "n": 121,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "groundnut / healthy": {
+   "n": 41,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "groundnut / late leaf spot": {
+   "n": 199,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "groundnut / nutrition deficiency": {
+   "n": 166,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "groundnut / rust": {
+   "n": 319,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "maize / common rust": {
+   "n": 27,
+   "recall": 88.89,
+   "confused_with": [
+    [
+     "gray leaf spot",
+     2
+    ],
+    [
+     "northern leaf blight",
+     1
+    ]
+   ]
+  },
+  "maize / gray leaf spot": {
+   "n": 16,
+   "recall": 37.5,
+   "confused_with": [
+    [
+     "northern leaf blight",
+     9
+    ],
+    [
+     "common rust",
+     1
+    ]
+   ]
+  },
+  "maize / northern leaf blight": {
+   "n": 31,
+   "recall": 87.1,
+   "confused_with": [
+    [
+     "gray leaf spot",
+     4
+    ]
+   ]
+  },
+  "maize / smut": {
+   "n": 20,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "potato / early blight": {
+   "n": 123,
+   "recall": 96.75,
+   "confused_with": [
+    [
+     "late blight",
+     4
+    ]
+   ]
+  },
+  "potato / healthy": {
+   "n": 15,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "potato / late blight": {
+   "n": 120,
+   "recall": 97.5,
+   "confused_with": [
+    [
+     "early blight",
+     3
+    ]
+   ]
+  },
+  "radish / black leaf spot": {
+   "n": 52,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "radish / downy mildew": {
+   "n": 58,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "radish / flea beetle": {
+   "n": 47,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "radish / healthy": {
+   "n": 60,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "radish / mosaic": {
+   "n": 55,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "rice / bacterial blight": {
+   "n": 47,
+   "recall": 91.49,
+   "confused_with": [
+    [
+     "brown spot",
+     3
+    ],
+    [
+     "downy mildew",
+     1
+    ]
+   ]
+  },
+  "rice / bacterial leaf streak": {
+   "n": 37,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "rice / bacterial panicle blight": {
+   "n": 34,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "rice / blast": {
+   "n": 329,
+   "recall": 86.63,
+   "confused_with": [
+    [
+     "brown spot",
+     18
+    ],
+    [
+     "healthy",
+     11
+    ]
+   ]
+  },
+  "rice / brown spot": {
+   "n": 196,
+   "recall": 88.78,
+   "confused_with": [
+    [
+     "blast",
+     11
+    ],
+    [
+     "healthy",
+     6
+    ]
+   ]
+  },
+  "rice / dead heart": {
+   "n": 142,
+   "recall": 99.3,
+   "confused_with": [
+    [
+     "bacterial panicle blight",
+     1
+    ]
+   ]
+  },
+  "rice / downy mildew": {
+   "n": 61,
+   "recall": 85.25,
+   "confused_with": [
+    [
+     "tungro",
+     4
+    ],
+    [
+     "hispa",
+     2
+    ]
+   ]
+  },
+  "rice / healthy": {
+   "n": 382,
+   "recall": 96.86,
+   "confused_with": [
+    [
+     "brown spot",
+     5
+    ],
+    [
+     "bacterial panicle blight",
+     3
+    ]
+   ]
+  },
+  "rice / hispa": {
+   "n": 156,
+   "recall": 91.03,
+   "confused_with": [
+    [
+     "healthy",
+     9
+    ],
+    [
+     "tungro",
+     2
+    ]
+   ]
+  },
+  "rice / neck blast": {
+   "n": 154,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "rice / sheath blight": {
+   "n": 7,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "rice / tungro": {
+   "n": 107,
+   "recall": 99.07,
+   "confused_with": [
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "soybean / bacterial blight": {
+   "n": 8,
+   "recall": 75.0,
+   "confused_with": [
+    [
+     "brown spot",
+     1
+    ],
+    [
+     "mosaic",
+     1
+    ]
+   ]
+  },
+  "soybean / brown spot": {
+   "n": 4,
+   "recall": 50.0,
+   "confused_with": [
+    [
+     "bacterial blight",
+     2
+    ]
+   ]
+  },
+  "soybean / downy mildew": {
+   "n": 12,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "soybean / frog eye leaf spot": {
+   "n": 19,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "soybean / healthy": {
+   "n": 7,
+   "recall": 85.71,
+   "confused_with": [
+    [
+     "rust",
+     1
+    ]
+   ]
+  },
+  "soybean / mosaic": {
+   "n": 10,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "soybean / rust": {
+   "n": 11,
+   "recall": 72.73,
+   "confused_with": [
+    [
+     "downy mildew",
+     1
+    ],
+    [
+     "mosaic",
+     1
+    ]
+   ]
+  },
+  "sugarcane / bacterial blight": {
+   "n": 12,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "sugarcane / healthy": {
+   "n": 77,
+   "recall": 97.4,
+   "confused_with": [
+    [
+     "mosaic",
+     1
+    ],
+    [
+     "yellow leaf",
+     1
+    ]
+   ]
+  },
+  "sugarcane / mosaic": {
+   "n": 40,
+   "recall": 97.5,
+   "confused_with": [
+    [
+     "yellow leaf",
+     1
+    ]
+   ]
+  },
+  "sugarcane / red rot": {
+   "n": 95,
+   "recall": 94.74,
+   "confused_with": [
+    [
+     "bacterial blight",
+     3
+    ],
+    [
+     "rust",
+     2
+    ]
+   ]
+  },
+  "sugarcane / rust": {
+   "n": 64,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "sugarcane / yellow leaf": {
+   "n": 78,
+   "recall": 92.31,
+   "confused_with": [
+    [
+     "mosaic",
+     3
+    ],
+    [
+     "red rot",
+     2
+    ]
+   ]
+  },
+  "tomato / bacterial spot": {
+   "n": 234,
+   "recall": 91.88,
+   "confused_with": [
+    [
+     "septoria leaf spot",
+     12
+    ],
+    [
+     "early blight",
+     4
+    ]
+   ]
+  },
+  "tomato / early blight": {
+   "n": 124,
+   "recall": 94.35,
+   "confused_with": [
+    [
+     "septoria leaf spot",
+     3
+    ],
+    [
+     "bacterial spot",
+     2
+    ]
+   ]
+  },
+  "tomato / healthy": {
+   "n": 165,
+   "recall": 99.39,
+   "confused_with": [
+    [
+     "mosaic virus",
+     1
+    ]
+   ]
+  },
+  "tomato / late blight": {
+   "n": 217,
+   "recall": 97.7,
+   "confused_with": [
+    [
+     "early blight",
+     2
+    ],
+    [
+     "leaf mold",
+     2
+    ]
+   ]
+  },
+  "tomato / leaf mold": {
+   "n": 120,
+   "recall": 96.67,
+   "confused_with": [
+    [
+     "late blight",
+     2
+    ],
+    [
+     "yellow leaf curl virus",
+     1
+    ]
+   ]
+  },
+  "tomato / mosaic virus": {
+   "n": 49,
+   "recall": 91.84,
+   "confused_with": [
+    [
+     "yellow leaf curl virus",
+     3
+    ],
+    [
+     "septoria leaf spot",
+     1
+    ]
+   ]
+  },
+  "tomato / septoria leaf spot": {
+   "n": 201,
+   "recall": 97.01,
+   "confused_with": [
+    [
+     "bacterial spot",
+     3
+    ],
+    [
+     "early blight",
+     1
+    ]
+   ]
+  },
+  "tomato / spider mites": {
+   "n": 168,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "tomato / target spot": {
+   "n": 141,
+   "recall": 98.58,
+   "confused_with": [
+    [
+     "spider mites",
+     2
+    ]
+   ]
+  },
+  "tomato / yellow leaf curl virus": {
+   "n": 337,
+   "recall": 97.92,
+   "confused_with": [
+    [
+     "mosaic virus",
+     4
+    ],
+    [
+     "healthy",
+     1
+    ]
+   ]
+  },
+  "wheat / aphid": {
+   "n": 145,
+   "recall": 85.52,
+   "confused_with": [
+    [
+     "mite",
+     6
+    ],
+    [
+     "head scab",
+     3
+    ]
+   ]
+  },
+  "wheat / black chaff": {
+   "n": 10,
+   "recall": 70.0,
+   "confused_with": [
+    [
+     "tan spot",
+     1
+    ],
+    [
+     "smut",
+     1
+    ]
+   ]
+  },
+  "wheat / blast": {
+   "n": 86,
+   "recall": 82.56,
+   "confused_with": [
+    [
+     "head scab",
+     5
+    ],
+    [
+     "smut",
+     3
+    ]
+   ]
+  },
+  "wheat / common root rot": {
+   "n": 94,
+   "recall": 79.79,
+   "confused_with": [
+    [
+     "blast",
+     5
+    ],
+    [
+     "tan spot",
+     4
+    ]
+   ]
+  },
+  "wheat / head scab": {
+   "n": 55,
+   "recall": 96.36,
+   "confused_with": [
+    [
+     "leaf rust",
+     1
+    ],
+    [
+     "aphid",
+     1
+    ]
+   ]
+  },
+  "wheat / healthy": {
+   "n": 103,
+   "recall": 71.84,
+   "confused_with": [
+    [
+     "yellow rust",
+     27
+    ],
+    [
+     "blast",
+     2
+    ]
+   ]
+  },
+  "wheat / leaf blight": {
+   "n": 108,
+   "recall": 78.7,
+   "confused_with": [
+    [
+     "tan spot",
+     7
+    ],
+    [
+     "smut",
+     4
+    ]
+   ]
+  },
+  "wheat / leaf rust": {
+   "n": 66,
+   "recall": 80.3,
+   "confused_with": [
+    [
+     "yellow rust",
+     10
+    ],
+    [
+     "powdery mildew",
+     3
+    ]
+   ]
+  },
+  "wheat / mite": {
+   "n": 113,
+   "recall": 89.38,
+   "confused_with": [
+    [
+     "aphid",
+     5
+    ],
+    [
+     "tan spot",
+     2
+    ]
+   ]
+  },
+  "wheat / powdery mildew": {
+   "n": 56,
+   "recall": 89.29,
+   "confused_with": [
+    [
+     "tan spot",
+     2
+    ],
+    [
+     "mite",
+     1
+    ]
+   ]
+  },
+  "wheat / septoria": {
+   "n": 62,
+   "recall": 87.1,
+   "confused_with": [
+    [
+     "tan spot",
+     4
+    ],
+    [
+     "leaf blight",
+     3
+    ]
+   ]
+  },
+  "wheat / smut": {
+   "n": 22,
+   "recall": 100.0,
+   "confused_with": []
+  },
+  "wheat / stem fly": {
+   "n": 22,
+   "recall": 95.45,
+   "confused_with": [
+    [
+     "powdery mildew",
+     1
+    ]
+   ]
+  },
+  "wheat / stem rust": {
+   "n": 82,
+   "recall": 79.27,
+   "confused_with": [
+    [
+     "leaf rust",
+     10
+    ],
+    [
+     "blast",
+     4
+    ]
+   ]
+  },
+  "wheat / tan spot": {
+   "n": 101,
+   "recall": 49.5,
+   "confused_with": [
+    [
+     "leaf blight",
+     17
+    ],
+    [
+     "septoria",
+     7
+    ]
+   ]
+  },
+  "wheat / yellow rust": {
+   "n": 215,
+   "recall": 95.81,
+   "confused_with": [
+    [
+     "leaf rust",
+     4
+    ],
+    [
+     "leaf blight",
+     2
+    ]
+   ]
+  }
+ }
+}

@@ -18,6 +18,7 @@ jest.mock('./api', () => ({
   predictCrop: jest.fn(),
   predictYield: jest.fn(),
   detectDisease: jest.fn(),
+  getDiseaseCrops: jest.fn(),
   explainPrediction: jest.fn(),
   getWeather: jest.fn(),
   getMandiPrices: jest.fn(),
@@ -32,7 +33,17 @@ beforeAll(() => {
   window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {} }));
   HTMLCanvasElement.prototype.getContext = () => null;
+  URL.createObjectURL = () => 'blob:leaf';
+  URL.revokeObjectURL = () => {};
 });
+
+const DISEASE_CROPS = {
+  crops: [
+    { crop: 'rice', diseases: ['blast', 'brown spot', 'healthy'], accuracy: 91.2 },
+    { crop: 'wheat', diseases: ['yellow rust', 'leaf rust', 'healthy'], accuracy: 88.4 },
+  ],
+  accuracy_within_crop: 90.5, top3_within_crop: 98.1, test_images: 9000,
+};
 
 let container, root, warn;
 beforeEach(() => {
@@ -43,6 +54,7 @@ beforeEach(() => {
   // CRA's jest config resets mocks before each test, so set implementations here
   api.checkHealth.mockResolvedValue({ data: { status: 'healthy' } });
   api.getSupportedCrops.mockResolvedValue({ data: { crops: ['Maize', 'Rice, paddy', 'Wheat'] } });
+  api.getDiseaseCrops.mockResolvedValue({ data: DISEASE_CROPS });
   api.getDistrictYieldOptions.mockResolvedValue({ data: { states: { Punjab: ['Ludhiana', 'Patiala'] }, crops: ['wheat'], last_year: 2022 } });
 });
 afterEach(() => {
@@ -210,4 +222,58 @@ test('yield page global tab still shows the FAO model', async () => {
   await renderAt('/yield', 'en');
   expect(container.textContent).toContain(en.yieldPage.inputsTitle);
   expect(api.getSupportedCrops).toHaveBeenCalled();
+});
+
+test('disease page sends the chosen crop and shows Hindi names and advice', async () => {
+  api.detectDisease.mockResolvedValue({ data: {
+    crop: 'wheat', disease: 'yellow rust', confidence: 0.91, is_healthy: false, crop_given: true, crop_match: 0.2,
+    top_3: [{ crop: 'wheat', disease: 'yellow rust', probability: 0.91 }, { crop: 'wheat', disease: 'leaf rust', probability: 0.06 }],
+  } });
+  await renderAt('/disease', 'hi');
+  await flush();
+
+  const wheat = [...container.querySelectorAll('[role=radio]')].find(b => b.textContent === hi.disease.crops.wheat);
+  await act(async () => wheat.click());
+  expect(container.textContent).toContain('गेहूँ: जाँच में 88.4% सही');
+
+  const input = container.querySelector('input[type=file]');
+  const file = new File(['x'], 'leaf.jpg', { type: 'image/jpeg' });
+  Object.defineProperty(input, 'files', { value: [file] });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+  await flush(); await flush();
+  const detect = [...container.querySelectorAll('button')].find(b => b.textContent.includes(hi.disease.detect));
+  await act(async () => detect.click());
+  await flush();
+
+  expect(api.detectDisease).toHaveBeenCalledWith(file, 'wheat');
+  const text = container.textContent;
+  expect(text).toContain(hi.disease.names['yellow rust']);
+  expect(text).toContain(hi.disease.names['leaf rust']);
+  expect(text).toContain(hi.disease.advice['wheat/yellow rust'].treat);
+  expect(text).toContain('यह फ़ोटो गेहूँ की पत्ती जैसी कम लग रही है');      // crop_match below 0.35
+  expect(text).toContain(hi.disease.types.fungal);
+  expect(missingKeys()).toEqual([]);
+  expect(localStorage.getItem('disease.crop')).toBe('wheat');
+});
+
+test('disease page falls back to general advice by cause', async () => {
+  api.detectDisease.mockResolvedValue({ data: {
+    crop: 'rice', disease: 'bacterial panicle blight', confidence: 0.5, is_healthy: false, crop_given: false, crop_match: null,
+    top_3: [{ crop: 'rice', disease: 'bacterial panicle blight', probability: 0.5 }],
+  } });
+  await renderAt('/disease', 'en');
+  await flush();
+  const input = container.querySelector('input[type=file]');
+  Object.defineProperty(input, 'files', { value: [new File(['x'], 'leaf.png', { type: 'image/png' })] });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+  await flush(); await flush();
+  await act(async () => [...container.querySelectorAll('button')].find(b => b.textContent.includes(en.disease.detect)).click());
+  await flush();
+
+  expect(api.detectDisease).toHaveBeenCalledWith(expect.any(File), undefined);
+  const text = container.textContent;
+  expect(text).toContain(en.disease.typeAdvice.bacterial.treat);
+  expect(text).toContain('Crop recognised from the photo: Rice (paddy)');
+  expect(text).toContain(en.disease.lowConfidence);
+  expect(missingKeys()).toEqual([]);
 });

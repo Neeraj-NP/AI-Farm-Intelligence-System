@@ -8,7 +8,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 |---|---|
 | 🌱 Crop recommendation | Suggests the best crops (top 3) from soil N-P-K, pH, temperature, humidity and rainfall |
 | 📊 Yield prediction | **My district (India):** 25 years of yields for 32 crops in 730+ districts, comparison with the state and India, a next-season forecast in t/ha and quintal/acre, and how the district's yield changed in its past dry and wet seasons (season rainfall from NASA POWER). **Global model:** yield (hg/ha) for 10 crops from rainfall, temperature, pesticide use and year (FAO data) |
-| 🔍 Disease detection | Identifies 38 healthy/diseased classes across 14 crops from a leaf photo |
+| 🔍 Disease detection | Pick your crop, upload a leaf photo: 134 diseases and pests across 24 crops grown in India (rice, wheat, cotton, sugarcane, maize, groundnut, chilli, blackgram, soybean, potato, tomato and more), with the cause, crop-specific treatment and prevention advice, and a warning when the photo doesn't look like the chosen crop |
 | 🌦️ Weather advisory | Current weather and a 5-day forecast for a city or your GPS location, with farming advice (rain, dry spells, heat, frost, fungal risk, spraying windows) |
 | 🧠 Explainable AI | SHAP values showing which inputs drove a crop or yield prediction |
 | 💰 Mandi prices | Today's APMC market prices for 30 crops (government AGMARKNET data): best, typical and lowest price in your state, and a mandi-by-mandi table |
@@ -40,7 +40,7 @@ Krishi_Buddy/
 
 - **Frontend:** React 18, Create React App, Tailwind CSS 3, React Router 6, Framer Motion, Chart.js, Axios, Lucide icons
 - **Backend:** FastAPI, scikit-learn, PyTorch / TorchVision, SHAP, httpx, pandas
-- **Models:** Random Forest (crop), Gradient Boosting (FAO yield, India district yield), ResNet18 (disease)
+- **Models:** Random Forest (crop), Gradient Boosting (FAO yield, India district yield), EfficientNet-B2 (disease, trained on a Kaggle GPU)
 
 ## Getting started
 
@@ -112,7 +112,8 @@ cd frontend && npm run check:i18n       # hi.js has every key in en.js
 | GET | `/api/district_yield/options` | States and their districts for the India yield forecast |
 | GET | `/api/district_yield/crops?state=Punjab&district=Ludhiana` | Crop/season combinations with enough recent data in a district |
 | GET | `/api/district_yield/forecast?state=Punjab&district=Ludhiana&crop=wheat&season=Rabi` | Yield history, state/India comparison, district rank and next-season forecast (t/ha) with an 80% range |
-| POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB) |
+| POST | `/api/detect_disease` | Disease detection (multipart image upload, max 10 MB). Optional form field `crop` (from `/api/disease/crops`) limits the answer to that crop and returns `crop_match`, how much the photo looks like that crop |
+| GET | `/api/disease/crops` | Crops and diseases the model knows, with test accuracy per crop |
 | GET | `/api/weather?city=Pune&lang=hi` | Current weather, 5-day forecast and advice. Use `lat`/`lon` instead of `city` for GPS; `lang` is `en` or `hi` |
 | GET | `/api/mandi/prices?commodity=wheat&state=Punjab` | Latest mandi prices in ₹/quintal, best price first, with a summary. `state` is optional; names as listed by `/api/mandi/options` |
 | GET | `/api/mandi/options` | Commodity keys and state names accepted by `/api/mandi/prices` |
@@ -140,9 +141,11 @@ Prices come from the Ministry of Agriculture's daily AGMARKNET feed on [data.gov
 | Crop recommendation | Kaggle crop recommendation dataset (2,200 rows, 22 crops) | ~99% test accuracy, but the dataset is small and clean, so real-field accuracy will be lower |
 | District yield (India) | APY statistics (DES, Ministry of Agriculture), 1997-98 to 2022-23, 32 crops, ~308k district-season rows | The forecast uses past yields only, because the coming season's rain is unknown. On held-out 2021-22 and 2022-23 it is typically 9.5% off, versus 10.5% for the last-3-seasons average. Rainfall is shown but not used in the forecast. A model that also uses season rainfall and temperature (NASA POWER, 1997-2024) was tested. With the real rain, it cut the error on dry seasons in the 2014 and 2015 drought years from about 15.5% to 14.7%. Before the season the rain is unknown, though, and its "what if the rain fails" answers moved yields by only 2-3%, far less than districts' own records show. Cotton and coconut are left out because their units are inconsistent |
 | Yield prediction (global) | FAO country-level yields, 1990–2013, 10 crops | The country is not used as an input, so predictions are a global blend |
-| Disease detection | PlantVillage (lab photos, 38 classes) | Less reliable on field photos; doesn't cover rice, wheat, cotton or sugarcane |
+| Disease detection | About 86,000 de-duplicated photos from 6 Kaggle datasets: a merged plant-disease set (PlantVillage, PlantDoc, PlantSeg, paddy, blackgram, banana and other sources), wheat diseases, cotton (SAR-CLD-2024 from Bangladesh, and a second cotton set), Indian crop diseases (rice, wheat, sugarcane) and Maharashtra sugarcane. 134 classes, 24 crops | On 9,029 held-out test photos: 94.5% correct when the crop is given, 98.9% with the right answer in the top 3. Lab photos (PlantVillage) score 99.6%, but field photos score much lower: 76.6% for PlantDoc and 86.8% for PlantSeg. Wheat is the weakest major crop (82.9%): tan spot is often mistaken for leaf blight, and 26% of healthy wheat photos are flagged as yellow rust. Crops with few test photos (bean, brinjal, cabbage, garlic) have uncertain scores. The treatment advice is general guidance and should be checked with the local KVK or an agriculture officer. The Hindi disease names and advice need review by a native speaker |
 
-Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first; run `python ml_training/fetch_district_weather.py` before it to refresh district rainfall: it geocodes districts with Open-Meteo, about 170 that cannot be found use their state's average, and downloads monthly NASA POWER weather, taking about an hour the first time), or `python ml_training/train_disease_model.py` (the disease model needs a GPU, e.g. Google Colab).
+Retrain from the repo root with `python ml_training/train_crop_model.py`, `python ml_training/train_yield_model.py`, `python ml_training/train_india_yield.py` (downloads the 56 MB APY dataset to `data/raw/` first; run `python ml_training/fetch_district_weather.py` before it to refresh district rainfall: it geocodes districts with Open-Meteo, about 170 that cannot be found use their state's average, and downloads monthly NASA POWER weather, taking about an hour the first time).
+
+The disease model trains on a free Kaggle T4 GPU (about 1.5 hours): `pip install kaggle`, save an API token from kaggle.com → Settings → API as `~/.kaggle/kaggle.json` (the account must be phone-verified), then run `python ml_training/kaggle_disease/run_kaggle.py`. It pushes `train_disease_india.py` to Kaggle, waits, and saves the model to `ml_models/`. Add `--manifest` for a quick CPU dry run that only counts images per class. If your network cannot reach Kaggle's output file server, open the run's Output tab, choose **New Dataset**, and fetch it with `--dataset <user>/<dataset-name>`.
 
 ## Deployment
 

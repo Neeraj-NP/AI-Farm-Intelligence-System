@@ -72,14 +72,12 @@ export const yieldCropLabel = (tOr, name) => tOr(`yieldCrops.${name}`, name);
 /** Model feature name (e.g. "npk_ratio") → readable label. */
 export const featureLabel = (tOr, name) => tOr(`features.${name}`, name);
 
-/** PlantVillage class (e.g. "Tomato___Late_blight") → "Tomato — Late blight" in the current language. */
-export function diseaseLabel(tOr, cls) {
-  const [plant = '', disease = ''] = String(cls).split('___');
-  const pretty = s => s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-  const p = tOr(`plants.${plant}`, pretty(plant));
-  const d = tOr(`diseaseNames.${disease}`, pretty(disease));
-  return d ? `${p} — ${d}` : p;
-}
+/** Disease-model crop key (e.g. "blackgram") → name in the current language. */
+export const diseaseCropLabel = (tOr, crop) => tOr(`disease.crops.${crop}`, crop);
+
+/** Disease-model disease name (e.g. "yellow rust") → name in the current language. */
+export const diseaseLabel = (tOr, name) =>
+  tOr(`disease.names.${name}`, '') || name.charAt(0).toUpperCase() + name.slice(1);
 
 /** Localised SHAP summary sentence built from the top contribution. */
 export function shapSummary(t, tOr, contributions, digits = 3) {
