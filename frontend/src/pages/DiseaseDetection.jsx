@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import { ScanLine, RotateCcw, ShieldAlert, CheckCircle2, AlertTriangle, Sprout, Info } from 'lucide-react';
@@ -22,6 +23,7 @@ export default function DiseaseDetection() {
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [result, setResult] = useState(null);
+  const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const infoRef = useRef(null);
@@ -80,14 +82,14 @@ export default function DiseaseDetection() {
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <ShieldAlert size={22} color="#d97706" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('disease.title')}</h1>
+          <h1 className="font-display font-extrabold text-[26px] leading-tight sm:text-4xl min-w-0 break-words" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('disease.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>{t('disease.subtitle')}</p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* Crop + upload panel */}
-        <motion.div className="rounded-[22px] p-7 border" style={card} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
+        <motion.div className="rounded-[22px] p-5 sm:p-7 border" style={card} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
           <p className={`${label} mb-1 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><Sprout size={12} />{t('disease.cropTitle')}</p>
           <p className="text-[12px] mb-3" style={{ color: 'var(--text-3)' }}>{t('disease.cropHint')}</p>
           {cropsError && <p role="alert" className="text-sm p-3 mb-3 rounded-[10px] border-l-4 border-red-500 bg-red-50 text-red-700">{cropsError}</p>}
@@ -152,7 +154,7 @@ export default function DiseaseDetection() {
         <div>
           <AnimatePresence>
             {!result && !loading && (
-              <motion.div key="empty" className="rounded-[22px] p-8 border text-center" style={card}
+              <motion.div key="empty" className="rounded-[22px] p-5 sm:p-8 border text-center" style={card}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="text-5xl mb-3">🔬</div>
                 <p className="text-sm font-light" style={{ color: 'var(--text-3)' }}>
@@ -163,7 +165,7 @@ export default function DiseaseDetection() {
             )}
 
             {result && (
-              <motion.div key="result" className="rounded-[22px] p-7 border" style={card}
+              <motion.div ref={revealRef} key="result" className="rounded-[22px] p-5 sm:p-7 border" style={card}
                 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
                 {/* Status */}
                 <div className="text-center pb-5 mb-5 border-b" style={{ borderColor: 'var(--border)' }}>
@@ -254,7 +256,7 @@ export default function DiseaseDetection() {
       )}
 
       {/* How it works */}
-      <motion.div ref={infoRef} className="rounded-[22px] p-7 border mt-6" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
+      <motion.div ref={infoRef} className="rounded-[22px] p-5 sm:p-7 border mt-6" style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
         initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
         <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('disease.howTitle')}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

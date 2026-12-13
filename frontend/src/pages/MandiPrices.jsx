@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IndianRupee, MapPin, TrendingUp, TrendingDown, Minus, Info, CalendarDays } from 'lucide-react';
 import { getMandiPrices } from '../api';
@@ -40,6 +41,7 @@ export default function MandiPrices() {
   const [commodity, setCommodity] = useState(() => stored('mandi.commodity', '', GROUPS.flatMap(g => g.items)));
   const [district, setDistrict] = useState('');
   const [data, setData] = useState(null);
+  const revealRef = useRevealOnPhone(data);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showAll, setShowAll] = useState(false);
@@ -99,19 +101,19 @@ export default function MandiPrices() {
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <IndianRupee size={22} color="#ca8a04" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('mandi.title')}</h1>
+          <h1 className="font-display font-extrabold text-[26px] leading-tight sm:text-4xl min-w-0 break-words" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('mandi.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>{t('mandi.subtitle')}</p>
       </motion.div>
 
       {/* Pickers */}
-      <motion.div className="rounded-[22px] p-7 border mb-4" style={card}
+      <motion.div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}
         initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex items-center gap-3 mb-5 flex-wrap">
           <label htmlFor="mandi-state" className={`${label} flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}>
             <MapPin size={13} />{t('mandi.stateLabel')}
           </label>
-          <select id="mandi-state" value={state} onChange={e => setState(e.target.value)} className="min-w-[220px]">
+          <select id="mandi-state" value={state} onChange={e => setState(e.target.value)} className="w-full sm:w-auto sm:min-w-[220px]">
             <option value="">{t('mandi.allIndia')}</option>
             {[...STATES].sort((a, b) => stateName(a).localeCompare(stateName(b), lang)).map(st => (
               <option key={st} value={st}>{stateName(st)}</option>
@@ -122,8 +124,8 @@ export default function MandiPrices() {
         <p className={`${label} mb-3`} style={{ color: 'var(--text-3)' }}>{t('mandi.commodityLabel')}</p>
         <div className="flex flex-col gap-3">
           {GROUPS.map(g => (
-            <div key={g.key} className="flex items-start gap-3 flex-wrap">
-              <span className="text-[12px] font-semibold w-[150px] flex-shrink-0 pt-1" style={{ color: 'var(--text-2)' }}>{t(`mandi.groups.${g.key}`)}</span>
+            <div key={g.key} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
+              <span className="text-[12px] font-semibold sm:w-[150px] flex-shrink-0 sm:pt-1" style={{ color: 'var(--text-2)' }}>{t(`mandi.groups.${g.key}`)}</span>
               <div className="flex gap-1.5 flex-wrap flex-1">
                 {g.items.map(k => {
                   const active = k === commodity;
@@ -162,7 +164,7 @@ export default function MandiPrices() {
       {/* Results */}
       <AnimatePresence mode="wait">
         {data && !loading && (
-          <motion.div key={`${data.commodity}-${data.state}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div ref={revealRef} key={`${data.commodity}-${data.state}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
             {data.stale && (
               <p className="mb-4 text-[12px] p-3 rounded-[10px] border-l-4 border-orange-500 flex items-start gap-2"
                 style={{ background: 'var(--bg-muted)', color: 'var(--text-2)' }}>
@@ -177,7 +179,7 @@ export default function MandiPrices() {
             )}
 
             {!s ? (
-              <div className="rounded-[22px] p-7 border mb-4 text-[14px]" style={{ ...card, color: 'var(--text-2)' }}>
+              <div className="rounded-[22px] p-5 sm:p-7 border mb-4 text-[14px]" style={{ ...card, color: 'var(--text-2)' }}>
                 {t('mandi.noData', { crop: cropName(data.commodity), place: stateName(data.state) })}
               </div>
             ) : (
@@ -194,9 +196,9 @@ export default function MandiPrices() {
                 </div>
 
                 {/* Summary cards */}
-                <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
                   {stats.map((st, i) => (
-                    <motion.div key={st.key} className="rounded-[22px] p-6 border" style={card}
+                    <motion.div key={st.key} className="rounded-[22px] p-4 sm:p-6 border" style={card}
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}>
                       <div className="flex items-center gap-1.5 mb-2">
                         <st.Icon size={14} color={st.color} />
@@ -213,7 +215,7 @@ export default function MandiPrices() {
                 </div>
 
                 {/* Table */}
-                <div className="rounded-[22px] p-7 border mb-4" style={card}>
+                <div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}>
                   <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
                     <p className={label} style={{ color: 'var(--text-3)' }}>{t('mandi.tableTitle')}</p>
                     {districts.length > 1 && (
@@ -232,10 +234,10 @@ export default function MandiPrices() {
                       <thead>
                         <tr className="text-left" style={{ color: 'var(--text-3)' }}>
                           <th className="py-2 pr-3 font-semibold">{t('mandi.cols.market')}</th>
-                          <th className="py-2 pr-3 font-semibold">{t('mandi.cols.variety')}</th>
-                          <th className="py-2 pr-3 font-semibold text-right">{t('mandi.cols.min')}</th>
-                          <th className="py-2 pr-3 font-semibold text-right">{t('mandi.cols.max')}</th>
-                          <th className="py-2 font-semibold w-[34%]">{t('mandi.cols.modal')} <span className="font-normal">({t('mandi.perQuintal')})</span></th>
+                          <th className="hidden sm:table-cell py-2 pr-3 font-semibold">{t('mandi.cols.variety')}</th>
+                          <th className="hidden sm:table-cell py-2 pr-3 font-semibold text-right">{t('mandi.cols.min')}</th>
+                          <th className="hidden sm:table-cell py-2 pr-3 font-semibold text-right">{t('mandi.cols.max')}</th>
+                          <th className="py-2 font-semibold text-right sm:text-left sm:w-[34%]">{t('mandi.cols.modal')} <span className="font-normal">({t('mandi.perQuintal')})</span></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -244,16 +246,17 @@ export default function MandiPrices() {
                             <td className="py-2 pr-3">
                               <div className="font-semibold">{r.market}</div>
                               <div className="text-[11px]" style={{ color: 'var(--text-3)' }}>{r.district}{data.state ? '' : `, ${stateName(r.state)}`}</div>
+                              <div className="sm:hidden text-[11px] mt-0.5" style={{ color: 'var(--text-2)' }}>{r.variety}{r.grade ? ` · ${r.grade}` : ''} · {t('mandi.rangeShort', { min: rupees(r.min_price), max: rupees(r.max_price) })}</div>
                             </td>
-                            <td className="py-2 pr-3" style={{ color: 'var(--text-2)' }}>
+                            <td className="hidden sm:table-cell py-2 pr-3" style={{ color: 'var(--text-2)' }}>
                               {r.variety}{r.grade ? <span className="text-[11px]" style={{ color: 'var(--text-3)' }}> · {r.grade}</span> : null}
                             </td>
-                            <td className="py-2 pr-3 text-right tabular-nums" style={{ color: 'var(--text-2)' }}>{rupees(r.min_price)}</td>
-                            <td className="py-2 pr-3 text-right tabular-nums" style={{ color: 'var(--text-2)' }}>{rupees(r.max_price)}</td>
+                            <td className="hidden sm:table-cell py-2 pr-3 text-right tabular-nums" style={{ color: 'var(--text-2)' }}>{rupees(r.min_price)}</td>
+                            <td className="hidden sm:table-cell py-2 pr-3 text-right tabular-nums" style={{ color: 'var(--text-2)' }}>{rupees(r.max_price)}</td>
                             <td className="py-2">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center justify-end sm:justify-start gap-2">
                                 <span className="font-bold tabular-nums w-[72px] text-right flex-shrink-0">{rupees(r.modal_price)}</span>
-                                <div className="flex-1 h-2 rounded-full" style={{ background: 'var(--bg-muted)' }}>
+                                <div className="hidden sm:block flex-1 h-2 rounded-full" style={{ background: 'var(--bg-muted)' }}>
                                   <div className="h-2 rounded-full" style={{
                                     width: `${top ? Math.max(4, (r.modal_price / top) * 100) : 0}%`,
                                     background: i === 0 && !showAll && !district ? '#16a34a' : '#ca8a04', opacity: 0.85,
@@ -282,7 +285,7 @@ export default function MandiPrices() {
       </AnimatePresence>
 
       {/* How to read */}
-      <div className="rounded-[22px] p-7 border" style={card}>
+      <div className="rounded-[22px] p-5 sm:p-7 border" style={card}>
         <p className={`${label} mb-3`} style={{ color: 'var(--text-3)' }}>{t('mandi.tipsTitle')}</p>
         <ul className="flex flex-col gap-2 mb-4">
           {t('mandi.tips').map((tip, i) => (

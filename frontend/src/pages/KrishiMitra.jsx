@@ -66,7 +66,7 @@ export default function KrishiMitra() {
       <motion.div className="mb-6" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <MessageCircle size={22} color="#15803d" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('chat.title')}</h1>
+          <h1 className="font-display font-extrabold text-[26px] leading-tight sm:text-4xl min-w-0 break-words" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('chat.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>{t('chat.subtitle')}</p>
       </motion.div>

@@ -2,7 +2,9 @@
 const hi = {
   common: {
     appName: 'कृषि बडी',
-    nav: { home: 'होम', crop: 'फ़सल', yield: 'उपज', disease: 'रोग', weather: 'मौसम', mandi: 'मंडी भाव', chat: 'AI से पूछें', explain: 'AI समझें' },
+    nav: { home: 'होम', crop: 'फ़सल', yield: 'उपज', disease: 'रोग', weather: 'मौसम', mandi: 'मंडी भाव', chat: 'AI से पूछें', explain: 'AI समझें', more: 'और' },
+    menu: 'मुख्य मेनू',
+    close: 'बंद करें',
     lightMode: 'लाइट मोड',
     darkMode: 'डार्क मोड',
     switchLanguage: 'View in English',
@@ -484,6 +486,7 @@ const hi = {
     allDistricts: 'सभी ज़िले',
     tableTitle: 'मंडीवार भाव',
     cols: { market: 'मंडी', variety: 'किस्म', min: 'न्यूनतम', max: 'अधिकतम', modal: 'मॉडल भाव' },
+    rangeShort: '{min}–{max}',
     showAll: 'सभी {count} देखें',
     showLess: 'कम दिखाएँ',
     tipsTitle: 'इन भावों को कैसे समझें',

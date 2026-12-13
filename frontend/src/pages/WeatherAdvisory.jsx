@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Search, Cloud, Thermometer, Droplets, Wind, MapPin, CalendarDays, Umbrella } from 'lucide-react';
 import { getWeather } from '../api';
@@ -55,6 +56,7 @@ export default function WeatherAdvisory() {
   const [city, setCity] = useState('');
   const [query, setQuery] = useState(null);      // last successful-or-attempted location
   const [result, setResult] = useState(null);
+  const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
@@ -112,7 +114,7 @@ export default function WeatherAdvisory() {
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <Cloud size={22} color="#7c3aed" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('weather.title')}</h1>
+          <h1 className="font-display font-extrabold text-[26px] leading-tight sm:text-4xl min-w-0 break-words" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('weather.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>
           {t('weather.subtitle')}
@@ -120,7 +122,7 @@ export default function WeatherAdvisory() {
       </motion.div>
 
       {/* Search */}
-      <motion.div className="rounded-[22px] p-7 border mb-4" style={card}
+      <motion.div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}
         initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('weather.searchTitle')}</p>
         <form className="flex gap-3 flex-wrap" onSubmit={e => { e.preventDefault(); searchCity(city); }}>
@@ -164,10 +166,10 @@ export default function WeatherAdvisory() {
       {/* Results */}
       <AnimatePresence>
         {result && (
-          <motion.div key="weather" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+          <motion.div ref={revealRef} key="weather" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
             <div className="grid grid-cols-2 gap-4 mb-4">
               {/* Current conditions */}
-              <div className="rounded-[22px] p-7 border text-center" style={card}>
+              <div className="rounded-[22px] p-5 sm:p-7 border text-center" style={card}>
                 <motion.span className="text-7xl block mb-3 leading-none" aria-hidden="true"
                   initial={{ scale: 0 }} animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 250, damping: 18 }}>
@@ -201,7 +203,7 @@ export default function WeatherAdvisory() {
               </div>
 
               {/* Advice for now */}
-              <div className="rounded-[22px] p-7 border" style={card}>
+              <div className="rounded-[22px] p-5 sm:p-7 border" style={card}>
                 <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('weather.advisoriesTitle')}</p>
                 <AdviceList items={result.advisories} />
 
@@ -225,7 +227,7 @@ export default function WeatherAdvisory() {
             </div>
 
             {/* 5-day forecast */}
-            <div className="rounded-[22px] p-7 border mb-4" style={card}>
+            <div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}>
               <div className="flex items-center gap-1.5 mb-4">
                 <CalendarDays size={13} color="#7c3aed" />
                 <p className={label} style={{ color: 'var(--text-3)' }}>{t('weather.forecastTitle')}</p>
@@ -234,7 +236,7 @@ export default function WeatherAdvisory() {
                 <p className="text-[13px]" style={{ color: 'var(--text-3)' }}>{t('weather.noForecast')}</p>
               ) : (
                 <>
-                  <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${result.forecast.length}, minmax(0, 1fr))` }}>
+                  <div className="overflow-x-auto -mx-1 px-1 pb-1"><div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${result.forecast.length}, minmax(76px, 1fr))` }}>
                     {result.forecast.map((d, i) => (
                       <motion.div key={d.date} className="p-3 rounded-2xl text-center border"
                         style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)' }}
@@ -254,7 +256,7 @@ export default function WeatherAdvisory() {
                         </div>
                       </motion.div>
                     ))}
-                  </div>
+                  </div></div>
 
                   {result.forecast_advisories.length > 0 && (
                     <div className="mt-5 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
@@ -270,12 +272,12 @@ export default function WeatherAdvisory() {
       </AnimatePresence>
 
       {/* Seasonal farming calendar */}
-      <motion.div ref={guideRef} className="rounded-[22px] p-7 border mb-4"
+      <motion.div ref={guideRef} className="rounded-[22px] p-5 sm:p-7 border mb-4"
         style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
         initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
         <p className={`${label} mb-1`} style={{ color: 'var(--text-3)' }}>{t('weather.seasonsTitle')}</p>
         <p className="text-[12px] mb-4 font-light" style={{ color: 'var(--text-2)' }}>{t('weather.seasonsSub')}</p>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {t('weather.seasons').map((s, i) => (
             <motion.div key={s.season} className="p-4 rounded-2xl border"
               style={{ borderColor: 'var(--border)', background: 'var(--bg-muted)' }}
@@ -290,11 +292,11 @@ export default function WeatherAdvisory() {
       </motion.div>
 
       {/* Weather meaning guide */}
-      <motion.div className="rounded-[22px] p-7 border"
+      <motion.div className="rounded-[22px] p-5 sm:p-7 border"
         style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
         initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.15 }}>
         <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('weather.meaningTitle')}</p>
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {MEANING.map(wm => {
             const text = t(`weather.meaning.${wm.key}`);
             return (

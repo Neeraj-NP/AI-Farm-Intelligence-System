@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Target, BarChart2, Info, Award, CloudRain } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Legend } from 'chart.js';
@@ -30,6 +31,7 @@ export default function DistrictYield() {
   const [area, setArea] = useState('');
   const [areaUnit, setAreaUnit] = useState(() => stored('dy.unit') || 'acre');
   const [result, setResult] = useState(null);
+  const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const chartRef = useRef(null);
@@ -145,7 +147,7 @@ export default function DistrictYield() {
   return (
     <div>
       {/* Pickers */}
-      <motion.div className="rounded-[22px] p-7 border mb-4" style={card} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <p className={`${label} mb-4 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><MapPin size={13} />{t('districtYield.whereTitle')}</p>
         <div className="grid grid-cols-2 gap-4 mb-5">
           <div className="flex flex-col gap-1.5">
@@ -216,10 +218,10 @@ export default function DistrictYield() {
 
       <AnimatePresence mode="wait">
         {result && fc && (
-          <motion.div key={`${result.district}-${result.crop}-${result.season}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+          <motion.div ref={revealRef} key={`${result.district}-${result.crop}-${result.season}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <div className="grid grid-cols-2 gap-4 mb-4">
               {/* Forecast */}
-              <div className="rounded-[22px] p-7 border" style={card}>
+              <div className="rounded-[22px] p-5 sm:p-7 border" style={card}>
                 <p className={`${label} mb-2 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><Target size={13} />
                   {t('districtYield.forecastTitle', { year: fc.label })}
                 </p>
@@ -255,7 +257,7 @@ export default function DistrictYield() {
               </div>
 
               {/* Comparison */}
-              <div className="rounded-[22px] p-7 border" style={card}>
+              <div className="rounded-[22px] p-5 sm:p-7 border" style={card}>
                 <p className={`${label} mb-1 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><BarChart2 size={13} />{t('districtYield.compareTitle')}</p>
                 <p className="text-[12px] mb-4" style={{ color: 'var(--text-3)' }}>{t('districtYield.compareSub', { from: cmp.from_label, to: cmp.to_label })}</p>
                 <div className="flex flex-col gap-3 mb-4">
@@ -290,7 +292,7 @@ export default function DistrictYield() {
 
             {/* Rainfall and yield */}
             {rain && (
-              <div className="rounded-[22px] p-7 border mb-4" style={card}>
+              <div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}>
                 <p className={`${label} mb-3 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><CloudRain size={13} />{t('districtYield.rainTitle')}</p>
                 <p className="text-[13px] mb-3" style={{ color: 'var(--text-2)' }}>
                   {t('districtYield.rainNormal', { season: seasonName(result.season), mm: num(rain.normal_mm) })}
@@ -316,13 +318,13 @@ export default function DistrictYield() {
             )}
 
             {/* Trend chart */}
-            <div className="rounded-[22px] p-7 border mb-4" style={card}>
+            <div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}>
               <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('districtYield.chartTitle')}</p>
               <div style={{ height: 300 }}><canvas ref={chartRef} /></div>
             </div>
 
             {/* Accuracy */}
-            <div className="rounded-[22px] p-7 border mb-4" style={card}>
+            <div className="rounded-[22px] p-5 sm:p-7 border mb-4" style={card}>
               <p className={`${label} mb-3 flex items-center gap-1.5`} style={{ color: 'var(--text-3)' }}><Info size={13} />{t('districtYield.accuracyTitle')}</p>
               <p className="text-[13px] mb-2" style={{ color: 'var(--text-2)' }}>
                 {t('districtYield.accuracy', {

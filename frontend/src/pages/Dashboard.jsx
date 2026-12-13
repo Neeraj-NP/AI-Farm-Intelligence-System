@@ -139,7 +139,7 @@ export default function Dashboard() {
       {/* ── Hero ── */}
       <motion.div className="text-center py-12 pb-8"
         initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <h1 className="font-display font-extrabold text-5xl mb-3 leading-[1.05]"
+        <h1 className="font-display font-extrabold text-[1.75rem] min-[380px]:text-[2rem] sm:text-5xl mb-3 break-words leading-[1.05]"
           style={{ color: 'var(--text-1)', letterSpacing: '-0.04em' }}>
           {t('dashboard.heroLine1')}<br /><span style={{ color: '#16a34a' }}>{t('dashboard.heroLine2')}</span>
         </h1>
@@ -159,7 +159,7 @@ export default function Dashboard() {
 
       {/* ── Impact stats ── */}
       <Section delay={0.1}>
-        <div className="rounded-[22px] p-7 mb-4 border"
+        <div className="rounded-[22px] p-5 sm:p-7 mb-4 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
           <p className="text-xs font-bold uppercase tracking-widest mb-4 font-display" style={{ color: 'var(--text-3)' }}>{t('dashboard.whyTitle')}</p>
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4 mb-5">
@@ -191,7 +191,7 @@ export default function Dashboard() {
           <motion.div className="grid grid-cols-2 gap-4" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
             {t('dashboard.problems').map((p, i) => (
               <motion.div key={i} variants={fadeUp}
-                className="rounded-[22px] p-6 border relative overflow-hidden"
+                className="rounded-[22px] p-4 sm:p-6 border relative overflow-hidden"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
                 {/* top accent line */}
                 <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-[22px]" style={{ background: 'linear-gradient(90deg,#16a34a,transparent)' }} />
@@ -215,7 +215,7 @@ export default function Dashboard() {
 
       {/* ── How to use ── */}
       <Section delay={0}>
-        <div className="rounded-[22px] p-7 mb-4 border"
+        <div className="rounded-[22px] p-5 sm:p-7 mb-4 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
           <p className="text-xs font-bold uppercase tracking-widest mb-1 font-display" style={{ color: 'var(--text-3)' }}>{t('dashboard.howTitle')}</p>
           <p className="text-sm mb-6 font-light" style={{ color: 'var(--text-2)' }}>
@@ -260,10 +260,10 @@ export default function Dashboard() {
         <div className="mb-4">
           <p className="text-xs font-bold uppercase tracking-widest mb-1 font-display" style={{ color: 'var(--text-3)' }}>{t('dashboard.whoTitle')}</p>
           <p className="text-sm mb-5 font-light" style={{ color: 'var(--text-2)' }}>{t('dashboard.whoSub')}</p>
-          <motion.div className="grid grid-cols-3 gap-4" variants={stagger2} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
+          <motion.div className="grid grid-cols-1 sm:grid-cols-3 gap-4" variants={stagger2} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
             {t('dashboard.whoFor').map((wt, i) => { const w = { ...WHO_FOR[i], ...wt }; return (
               <motion.div key={i} variants={fadeUp}
-                className="rounded-[22px] p-6 border flex flex-col gap-3"
+                className="rounded-[22px] p-4 sm:p-6 border flex flex-col gap-3"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
                 <div className="w-11 h-11 rounded-xl flex items-center justify-center"
                   style={{ background: isDark ? w.darkBg : w.bg }}>
@@ -279,7 +279,7 @@ export default function Dashboard() {
 
       {/* ── Soil Radar ── */}
       <Section delay={0}>
-        <div className="rounded-[22px] p-7 mb-4 border"
+        <div className="rounded-[22px] p-5 sm:p-7 mb-4 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
           <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
             <p className="text-xs font-bold uppercase tracking-widest font-display" style={{ color: 'var(--text-3)' }}>{t('dashboard.soilTitle')}</p>
@@ -292,7 +292,7 @@ export default function Dashboard() {
           <p className="text-[12px] mb-5" style={{ color: 'var(--text-3)' }}>
             {t('dashboard.soilSub')}
           </p>
-          <div className="grid grid-cols-2 gap-6 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             <div>
               <div className="flex gap-1.5 flex-wrap mb-5">
                 {PRESETS.map(p => (
@@ -343,10 +343,10 @@ export default function Dashboard() {
 
       {/* ── Feature cards ── */}
       <Section delay={0}>
-        <motion.div className="grid grid-cols-2 gap-4 mb-4" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
+        <motion.div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
           {FEATURES.map((fv, i) => { const f = { ...fv, ...featureText[i] }; return (
             <motion.div key={f.path} variants={fadeUp}
-              className="rounded-[22px] p-6 cursor-pointer flex flex-col gap-2 relative overflow-hidden border"
+              className="rounded-[22px] p-4 sm:p-6 cursor-pointer flex flex-col gap-2 relative overflow-hidden border"
               style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
               onClick={() => navigate(f.path)}
               whileHover={{ y: -4, boxShadow: 'var(--shadow-lg)', borderColor: '#16a34a' }}
@@ -371,10 +371,10 @@ export default function Dashboard() {
 
       {/* ── Tech stack ── */}
       <Section delay={0}>
-        <div className="rounded-[22px] p-6 border"
+        <div className="rounded-[22px] p-4 sm:p-6 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}>
           <p className="text-xs font-bold uppercase tracking-widest mb-4 font-display" style={{ color: 'var(--text-3)' }}>{t('dashboard.stackTitle')}</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {t('dashboard.stack').map(s => (
               <div key={s.value} className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-3)' }}>{s.label}</span>

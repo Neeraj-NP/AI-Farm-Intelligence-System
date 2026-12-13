@@ -34,6 +34,7 @@ beforeAll(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {} }));
+  window.scrollTo = () => {};
   HTMLCanvasElement.prototype.getContext = () => null;
   URL.createObjectURL = () => 'blob:leaf';
   URL.revokeObjectURL = () => {};
@@ -324,4 +325,25 @@ test('chat explains when the assistant is not set up', async () => {
   expect(container.textContent).toContain(en.chat.unavailable);
   expect(container.querySelector('textarea').disabled).toBe(true);
   expect(buttonWith(en.chat.suggestions[0]).disabled).toBe(true);
+});
+
+test('phone tab bar opens "More" and goes to a page in Hindi', async () => {
+  await renderAt('/', 'hi');
+  const bar = container.querySelector('[data-testid="bottom-nav"]');
+  const tabs = [...bar.querySelectorAll('a, button')].map(e => e.textContent);
+  expect(tabs).toEqual([hi.common.nav.home, hi.common.nav.disease, hi.common.nav.mandi, hi.common.nav.chat, hi.common.nav.more]);
+
+  const more = bar.querySelector('button');
+  await act(async () => more.click());
+  const sheet = container.querySelector('[role="dialog"]');
+  expect(sheet.textContent).toContain(hi.common.nav.weather);
+  expect(more.getAttribute('aria-expanded')).toBe('true');
+
+  const weather = [...sheet.querySelectorAll('a')].find(a => a.textContent === hi.common.nav.weather);
+  await act(async () => weather.click());
+  await flush();
+  expect(window.location.pathname).toBe('/weather');
+  expect(container.textContent).toContain(hi.weather.title);
+  expect(more.getAttribute('aria-expanded')).toBe('false');
+  expect(missingKeys()).toEqual([]);
 });

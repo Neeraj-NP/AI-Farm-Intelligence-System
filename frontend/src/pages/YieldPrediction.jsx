@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { BarChart2, TrendingUp, Info, MapPin, Globe } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler } from 'chart.js';
@@ -39,6 +40,7 @@ function GlobalYield() {
   const [form, setForm] = useState(INIT);
   const [crops, setCrops] = useState([]);
   const [result, setResult] = useState(null);
+  const revealRef = useRevealOnPhone(result);
   const [exp, setExp] = useState(null);
   const [chartData, setChart] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -126,9 +128,9 @@ function GlobalYield() {
   return (
     <div>
 
-      <div className="grid grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Form */}
-        <motion.div className="rounded-[22px] p-7 border"
+        <motion.div className="rounded-[22px] p-5 sm:p-7 border"
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
           initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
           <p className="text-[11px] font-bold uppercase tracking-widest mb-5 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.inputsTitle')}</p>
@@ -184,7 +186,7 @@ function GlobalYield() {
         <div>
           <AnimatePresence>
             {!result && !loading && (
-              <motion.div key="empty" className="rounded-[22px] p-8 border text-center"
+              <motion.div key="empty" className="rounded-[22px] p-5 sm:p-8 border text-center"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="text-5xl mb-3">📊</div>
@@ -195,7 +197,7 @@ function GlobalYield() {
             )}
 
             {result && (
-              <motion.div key="res" className="rounded-[22px] p-7 border mb-4"
+              <motion.div ref={revealRef} key="res" className="rounded-[22px] p-5 sm:p-7 border mb-4"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
                 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
 
@@ -231,7 +233,7 @@ function GlobalYield() {
             )}
 
             {chartData && (
-              <motion.div key="chart" className="rounded-[22px] p-7 border mb-4"
+              <motion.div key="chart" className="rounded-[22px] p-5 sm:p-7 border mb-4"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
                 <div className="flex items-center justify-between mb-3">
@@ -255,7 +257,7 @@ function GlobalYield() {
             )}
 
             {exp && (
-              <motion.div key="shap" className="rounded-[22px] p-7 border"
+              <motion.div key="shap" className="rounded-[22px] p-5 sm:p-7 border"
                 style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' }}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                 <p className="text-[11px] font-bold uppercase tracking-widest mb-3 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.shapTitle')}</p>
@@ -288,7 +290,7 @@ function GlobalYield() {
       </div>
 
       {/* Tips to improve yield */}
-      <motion.div ref={tipsRef} className="rounded-[22px] p-7 border mt-6"
+      <motion.div ref={tipsRef} className="rounded-[22px] p-5 sm:p-7 border mt-6"
         style={{ background: 'var(--bg-card)', borderColor: 'var(--border-card)' }}
         initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }}>
         <p className="text-[11px] font-bold uppercase tracking-widest mb-4 font-display" style={{ color: 'var(--text-3)' }}>{t('yieldPage.improveTitle')}</p>
@@ -328,7 +330,7 @@ export default function YieldPrediction() {
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className="flex items-center gap-2 mb-1">
           <TrendingUp size={22} color="#2563eb" strokeWidth={2} />
-          <h1 className="font-display font-extrabold text-4xl" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('yieldPage.title')}</h1>
+          <h1 className="font-display font-extrabold text-[26px] leading-tight sm:text-4xl min-w-0 break-words" style={{ color: 'var(--text-1)', letterSpacing: '-0.03em' }}>{t('yieldPage.title')}</h1>
         </div>
         <p className="text-[15px] font-light ml-8" style={{ color: 'var(--text-2)' }}>
           {t(tab === 'district' ? 'yieldPage.subtitleDistrict' : 'yieldPage.subtitle')}

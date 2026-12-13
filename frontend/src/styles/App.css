@@ -172,3 +172,10 @@ input::placeholder {
 html[lang="hi"] .tracking-widest,
 html[lang="hi"] .tracking-wide { letter-spacing: 0.01em; }
 html[lang="hi"] body { line-height: 1.6; }
+
+/* Keep focused or scrolled-to elements clear of the sticky top bar and,
+   on phones, the fixed bottom tab bar. */
+html { scroll-padding-top: 72px; }
+@media (max-width: 1023px) {
+  html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}

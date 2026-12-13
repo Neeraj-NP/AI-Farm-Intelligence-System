@@ -3,7 +3,9 @@
 const en = {
   common: {
     appName: 'Krishi Buddy',
-    nav: { home: 'Home', crop: 'Crop', yield: 'Yield', disease: 'Disease', weather: 'Weather', mandi: 'Mandi', chat: 'Ask AI', explain: 'Explain AI' },
+    nav: { home: 'Home', crop: 'Crop', yield: 'Yield', disease: 'Disease', weather: 'Weather', mandi: 'Mandi', chat: 'Ask AI', explain: 'Explain AI', more: 'More' },
+    menu: 'Main menu',
+    close: 'Close',
     lightMode: 'Light mode',
     darkMode: 'Dark mode',
     switchLanguage: 'हिन्दी में देखें',
@@ -485,6 +487,7 @@ const en = {
     allDistricts: 'All districts',
     tableTitle: 'Prices by mandi',
     cols: { market: 'Mandi', variety: 'Variety', min: 'Min', max: 'Max', modal: 'Modal price' },
+    rangeShort: '{min}–{max}',
     showAll: 'Show all {count}',
     showLess: 'Show fewer',
     tipsTitle: 'How to read these prices',
