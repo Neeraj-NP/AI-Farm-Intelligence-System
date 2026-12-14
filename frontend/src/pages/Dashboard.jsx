@@ -131,7 +131,7 @@ export default function Dashboard() {
       options: {
         responsive: true, maintainAspectRatio: true,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%` } } },
-        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, grid: { color: grid }, angleLines: { color: grid }, pointLabels: { color: lbl, font: { size: 12, family: 'DM Sans, Noto Sans Devanagari, sans-serif', weight: '500' } } } }
+        scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false }, grid: { color: grid }, angleLines: { color: grid }, pointLabels: { color: lbl, font: { size: 12, family: "'Krishi Text', 'Noto Sans Devanagari', sans-serif", weight: '500' } } } }
       }
     });
   }, [soil, t]);

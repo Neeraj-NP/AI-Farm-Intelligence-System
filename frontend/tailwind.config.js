@@ -5,8 +5,8 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                display: ['Syne', 'Noto Sans Devanagari', 'sans-serif'],
-                body: ['DM Sans', 'Noto Sans Devanagari', 'sans-serif'],
+                display: ['Krishi Display', 'Krishi Text', 'system-ui', 'sans-serif'],
+                body: ['Krishi Text', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
             },
             colors: {
                 farm: {
