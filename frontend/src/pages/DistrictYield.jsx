@@ -6,6 +6,7 @@ import { Chart, LineElement, PointElement, LineController, CategoryScale, Linear
 import { getDistrictYieldOptions, getDistrictCrops, getDistrictForecast } from '../api';
 import { useI18n } from '../i18n';
 import { stateLabel } from '../i18n/states';
+import { loadProfile, profileCrops } from '../profile';
 
 Chart.register(LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -21,6 +22,14 @@ function remember(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
 }
 
+/** The profile's land in the given unit ('' if none). */
+function landIn(profile, unit) {
+  const v = Number(profile?.land);
+  if (!(v > 0)) return '';
+  const ha = profile.unit === 'acre' ? v * HA_PER_ACRE : v;
+  return Math.round((unit === 'acre' ? ha / HA_PER_ACRE : ha) * 100) / 100;
+}
+
 export default function DistrictYield() {
   const { t, lang, num } = useI18n();
   const [states, setStates] = useState(null);
@@ -28,8 +37,8 @@ export default function DistrictYield() {
   const [district, setDistrict] = useState(() => stored('dy.district'));
   const [combos, setCombos] = useState([]);
   const [combo, setCombo] = useState(null);          // { crop, season }
-  const [area, setArea] = useState('');
   const [areaUnit, setAreaUnit] = useState(() => stored('dy.unit') || 'acre');
+  const [area, setArea] = useState(() => landIn(loadProfile(), stored('dy.unit') || 'acre'));
   const [result, setResult] = useState(null);
   const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
@@ -65,7 +74,9 @@ export default function DistrictYield() {
         setCombos(opts);
         const last = stored('dy.combo');
         const keep = opts.find(o => `${o.crop}|${o.season}` === last);
-        setCombo(keep || opts[0] || null);
+        // otherwise the first of the farmer's own crops grown here
+        const own = profileCrops(loadProfile()).map(c => opts.find(o => o.crop === c.dy)).find(Boolean);
+        setCombo(keep || own || opts[0] || null);
       })
       .catch(err => { if (!stale) fail(err); });
     return () => { stale = true; };

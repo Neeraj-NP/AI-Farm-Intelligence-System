@@ -478,3 +478,115 @@ describe('voice typing', () => {
     expect(mic()).toHaveLength(0);
   });
 });
+
+describe('farmer profile', () => {
+  const choose = (el, v) => act(async () => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
+    el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
+  const chip = text => [...container.querySelectorAll('button[aria-pressed]')].find(b => b.textContent === text);
+  const save = profile => localStorage.setItem('profile', JSON.stringify(profile));
+
+  test('saving in Hindi sets up the other pages', async () => {
+    await renderAt('/profile', 'hi');
+    await flush();
+    expect(container.querySelector('a[href="/profile"] .bg-amber-500')).not.toBeNull();   // "not set up" dot
+
+    await choose(container.querySelector('#pf-name'), 'रमेश');
+    await choose(container.querySelector('#pf-state'), 'Punjab');
+    await choose(container.querySelector('#pf-district'), 'Ludhiana');
+    await act(async () => chip(hi.mandi.commodities.wheat).click());
+    await act(async () => chip(hi.mandi.commodities.paddy).click());
+    await choose(container.querySelector('#pf-land'), '5');
+    await act(async () => buttonWith(hi.profile.save).click());
+
+    expect(container.textContent).toContain(hi.profile.saved);
+    expect(JSON.parse(localStorage.getItem('profile'))).toEqual(
+      { name: 'रमेश', state: 'Punjab', district: 'Ludhiana', crops: ['wheat', 'paddy'], land: '5', unit: 'acre' });
+    expect(localStorage.getItem('mandi.state')).toBe('Punjab');
+    expect(localStorage.getItem('mandi.commodity')).toBe('wheat');
+    expect(localStorage.getItem('disease.crop')).toBe('wheat');
+    expect(localStorage.getItem('dy.state')).toBe('Punjab');
+    expect(localStorage.getItem('dy.district')).toBe('Ludhiana');
+    expect(localStorage.getItem('chat.place')).toBe('Ludhiana, Punjab');
+    expect(container.querySelector('a[href="/profile"] .bg-amber-500')).toBeNull();
+    expect(missingKeys()).toEqual([]);
+  });
+
+  test('asks for the district and limits the number of crops', async () => {
+    await renderAt('/profile', 'en');
+    await flush();
+    await choose(container.querySelector('#pf-state'), 'Punjab');
+    await act(async () => buttonWith(en.profile.save).click());
+    expect(container.textContent).toContain(en.profile.pickDistrict);
+    expect(localStorage.getItem('profile')).toBeNull();
+
+    for (const k of ['wheat', 'paddy', 'maize', 'bajra', 'jowar', 'gram', 'moong']) {
+      await act(async () => chip(en.mandi.commodities[k]).click());
+    }
+    expect(container.textContent).toContain(en.profile.tooManyCrops.replace('{max}', '6'));
+    expect(chip(en.mandi.commodities.moong).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('mandi names differ for some states', () => {
+    const { mandiState } = require('./profile');
+    expect(mandiState('Chhattisgarh')).toBe('Chattisgarh');
+    expect(mandiState('Jammu And Kashmir')).toBe('Jammu and Kashmir');
+    expect(mandiState('Puducherry')).toBe('Pondicherry');
+    expect(mandiState('Punjab')).toBe('Punjab');
+    expect(mandiState('Ladakh')).toBe('');          // no mandi data: all India
+  });
+
+  test('home page invites setting up, then shows the farm with shortcuts', async () => {
+    await renderAt('/', 'en');
+    expect(container.querySelector('[data-testid=farm-card]').textContent).toContain(en.profile.setUpTitle);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    save({ name: 'Ramesh', state: 'Punjab', district: 'Ludhiana', crops: ['paddy', 'wheat'], land: '2.5', unit: 'acre' });
+    await renderAt('/', 'hi');
+    const text = container.querySelector('[data-testid=farm-card]').textContent;
+    expect(text).toContain('नमस्ते, Ramesh जी');
+    expect(text).toContain('Ludhiana, पंजाब');
+    expect(text).toContain(`2.5 ${hi.districtYield.acre}`);
+    expect(text).toContain('धान का भाव');
+    expect(text).toContain('Ludhiana का मौसम');
+  });
+
+  test('mandi shows the farmer\'s crops first', async () => {
+    api.getMandiPrices.mockResolvedValue({ data: { records: [], summary: null } });
+    save({ state: 'Punjab', district: 'Ludhiana', crops: ['potato', 'sugarcane', 'wheat'] });
+    await renderAt('/mandi', 'en');
+    const labels = [...container.querySelectorAll('span')].filter(x => x.textContent === en.profile.yourCrops || x.textContent === en.mandi.groups.cereals);
+    expect(labels.map(x => x.textContent)).toEqual([en.profile.yourCrops, en.mandi.groups.cereals]);   // listed first
+    expect([...labels[0].nextElementSibling.querySelectorAll('button')].map(b => b.textContent))
+      .toEqual([en.mandi.commodities.potato, en.mandi.commodities.wheat]);                      // sugarcane has no mandi data
+  });
+
+  test('weather opens on the saved district and explains an unknown name', async () => {
+    api.getWeather.mockRejectedValue({ response: { status: 404 } });
+    save({ state: 'Maharashtra', district: 'Ahilyanagar' });
+    await renderAt('/weather', 'en');
+    await flush();
+    expect(api.getWeather).toHaveBeenCalledWith({ city: 'Ahilyanagar,IN', lang: 'en' });
+    expect(container.querySelector('input[type=text]').value).toBe('Ahilyanagar');
+    expect(container.textContent).toContain(en.weather.profileNotFound.replace('{name}', 'Ahilyanagar'));
+  });
+
+  test('yield page picks the farmer\'s crop and land', async () => {
+    api.getDistrictCrops.mockResolvedValue({ data: { options: [
+      { crop: 'wheat', season: 'Rabi', last_year: 2022, years: 25, area: 246200 },
+      { crop: 'rice', season: 'Kharif', last_year: 2022, years: 25, area: 250000 },
+    ] } });
+    api.getDistrictForecast.mockResolvedValue({ data: FORECAST });
+    await renderAt('/', 'en');
+    act(() => root.unmount());
+    root = createRoot(container);
+    const { saveProfile } = require('./profile');
+    saveProfile({ state: 'Punjab', district: 'Ludhiana', crops: ['paddy'], land: '2', unit: 'ha' });
+    await renderAt('/yield', 'en');
+    await flush(); await flush();
+    expect(api.getDistrictForecast).toHaveBeenCalledWith({ state: 'Punjab', district: 'Ludhiana', crop: 'rice', season: 'Kharif' });
+    expect(container.querySelector('#dy-area').value).toBe('2');
+  });
+});

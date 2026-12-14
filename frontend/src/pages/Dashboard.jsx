@@ -13,6 +13,7 @@ import {
 } from 'chart.js';
 import { checkHealth } from '../api';
 import { useI18n, cropLabel } from '../i18n';
+import FarmCard from '../components/FarmCard';
 
 Chart.register(RadarController, RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -156,6 +157,9 @@ export default function Dashboard() {
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"><Activity size={11} />{t('dashboard.badgeYield')}</span>
         </div>
       </motion.div>
+
+      {/* ── The farmer's own farm ── */}
+      <FarmCard />
 
       {/* ── Impact stats ── */}
       <Section delay={0.1}>

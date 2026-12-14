@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, NavLink, useLocation } from 're
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sun, Moon, Sprout, Languages, Home, Leaf, BarChart3, ScanLine, CloudSun,
-  IndianRupee, MessageCircle, Brain, LayoutGrid, X,
+  IndianRupee, MessageCircle, Brain, LayoutGrid, X, UserRound,
 } from 'lucide-react';
 import { useI18n } from './i18n';
 import CropRecommendation from './pages/CropRecommendation';
@@ -14,6 +14,8 @@ import Dashboard from './pages/Dashboard';
 import Explainability from './pages/Explainability';
 import MandiPrices from './pages/MandiPrices';
 import KrishiMitra from './pages/KrishiMitra';
+import Profile from './pages/Profile';
+import { useProfile } from './profile';
 import './styles/App.css';
 
 const NAV = [
@@ -30,7 +32,8 @@ const NAV = [
 // On phones the bottom bar shows the pages farmers use most; the rest sit under "More".
 const TABS = ['home', 'disease', 'mandi', 'chat'];
 const byKey = Object.fromEntries(NAV.map(n => [n.key, n]));
-const MORE = NAV.filter(n => !TABS.includes(n.key));
+const PROFILE = { to: '/profile', key: 'profile', Icon: UserRound };
+const MORE = [...NAV.filter(n => !TABS.includes(n.key)), PROFILE];
 
 export default function App() {
   const [dark, setDark] = useState(() => {
@@ -54,6 +57,7 @@ function Shell({ dark, setDark }) {
   const { t, lang, setLang } = useI18n();
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
+  const profile = useProfile();
 
   // Close the "More" sheet after navigating, and start each page at the top.
   useEffect(() => {
@@ -96,6 +100,12 @@ function Shell({ dark, setDark }) {
               </NavLink>
             ))}
           </div>
+          <NavLink to="/profile" title={t('common.nav.profile')} aria-label={t('common.nav.profile')}
+            className={({ isActive }) => `ml-1.5 sm:ml-2 relative no-underline ${iconBtn} ${isActive ? 'nav-link active' : ''}`}
+            style={({ isActive }) => (isActive ? undefined : iconBtnStyle)}>
+            <UserRound size={16} strokeWidth={2} />
+            {!profile && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2" style={{ borderColor: 'var(--bg-nav)' }} />}
+          </NavLink>
           <button onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')}
             className="ml-1.5 sm:ml-2 h-[38px] px-2.5 sm:px-3 flex items-center gap-1.5 justify-center rounded-[10px] border transition-all duration-200 cursor-pointer text-sm font-semibold shrink-0"
             style={iconBtnStyle}
@@ -123,6 +133,7 @@ function Shell({ dark, setDark }) {
             <Route path="/mandi" element={<PW><MandiPrices /></PW>} />
             <Route path="/chat" element={<PW><KrishiMitra /></PW>} />
             <Route path="/explain" element={<PW><Explainability /></PW>} />
+            <Route path="/profile" element={<PW><Profile /></PW>} />
           </Routes>
         </AnimatePresence>
       </main>

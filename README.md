@@ -14,6 +14,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | 💰 Mandi prices | Today's APMC market prices for 30 crops (government AGMARKNET data): best, typical and lowest price in your state, and a mandi-by-mandi table |
 | 💬 Ask Krishi Mitra | A chat assistant on the Claude API. Farmers ask in Hindi or English in their own words; before answering it checks the app's live weather, mandi prices, district yields, crop recommendation and disease-detection coverage, so numbers come from real data, not guesses |
 | 🎙️ Voice typing | A mic in the chat box, the chat district field and the weather city search: speak in Hindi or English instead of typing. It uses the browser's own speech recognition (Chrome and Edge, including Chrome on Android); the speech goes to the browser maker's service (Google, in Chrome) to be turned into text, and the app says so the first time. The mic is hidden in browsers that can't do this |
+| 👨‍🌾 My farm | Farmers save their state, district, crops (up to 6) and land size once. Mandi, weather, district yield, disease and chat pages then start with those details, the mandi page lists their crops first, and the home page shows their farm with shortcuts. Stored only in the browser, never on the server (the chat sends the district along with questions) |
 | 🗣️ Hindi / English | Every page, crop and disease name, and the weather advice can be switched to Hindi from the navbar |
 
 ## Project structure
