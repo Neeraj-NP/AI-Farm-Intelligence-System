@@ -7,6 +7,8 @@ import { getDistrictYieldOptions, getDistrictCrops, getDistrictForecast } from '
 import { useI18n } from '../i18n';
 import { stateLabel } from '../i18n/states';
 import { loadProfile, profileCrops } from '../profile';
+import { downKey } from '../offline';
+import { SavedNote } from '../components/Offline';
 
 Chart.register(LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -40,6 +42,7 @@ export default function DistrictYield() {
   const [areaUnit, setAreaUnit] = useState(() => stored('dy.unit') || 'acre');
   const [area, setArea] = useState(() => landIn(loadProfile(), stored('dy.unit') || 'acre'));
   const [result, setResult] = useState(null);
+  const [savedAt, setSavedAt] = useState(null);     // set when the forecast came from this phone
   const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +51,7 @@ export default function DistrictYield() {
 
   const fail = err => {
     const d = err?.response?.data?.detail;
-    setError(typeof d === 'string' ? d : t('common.backendDown'));
+    setError(typeof d === 'string' ? d : t(downKey()));
   };
 
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function DistrictYield() {
     let stale = false;                      // a later crop choice replaces this one
     setLoading(true); setError(''); setResult(null);
     getDistrictForecast({ state, district, crop: combo.crop, season: combo.season })
-      .then(r => { if (!stale) setResult(r.data); })
+      .then(r => { if (!stale) { setResult(r.data); setSavedAt(r.savedAt || null); } })
       .catch(err => { if (!stale) { setResult(null); fail(err); } })
       .finally(() => { if (!stale) setLoading(false); });
     return () => { stale = true; };
@@ -235,6 +238,8 @@ export default function DistrictYield() {
       <AnimatePresence mode="wait">
         {result && fc && (
           <motion.div ref={revealRef} key={`${result.district}-${result.crop}-${result.season}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            {/* a new object makes the forecast load again */}
+            <SavedNote at={savedAt} onRefresh={() => setCombo(c => (c ? { ...c } : c))} className="mb-4" />
             <div className="grid grid-cols-2 gap-4 mb-4">
               {/* Forecast */}
               <div className="rounded-[22px] p-5 sm:p-7 border" style={card}>

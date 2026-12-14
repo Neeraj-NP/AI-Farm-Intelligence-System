@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import { ScanLine, RotateCcw, ShieldAlert, CheckCircle2, AlertTriangle, Sprout, Info } from 'lucide-react';
 import { detectDisease, getDiseaseCrops } from '../api';
+import { downKey } from '../offline';
 import { useI18n, diseaseLabel, diseaseCropLabel } from '../i18n';
 import { diseaseType } from '../data/diseaseTypes';
 
@@ -32,7 +33,7 @@ export default function DiseaseDetection() {
   useEffect(() => {
     getDiseaseCrops()
       .then(r => setCrops(r.data))
-      .catch(err => setCropsError(err.response?.status === 503 ? t('disease.modelMissing') : t('common.backendDown')));
+      .catch(err => setCropsError(err.response?.status === 503 ? t('disease.modelMissing') : t(downKey())));
   }, [t]);
 
   // Forget a remembered crop the model no longer knows
@@ -59,7 +60,7 @@ export default function DiseaseDetection() {
     catch (err) {
       const d = err.response?.data?.detail;
       if (err.response?.status === 503) setError(t('disease.modelMissing'));
-      else setError(typeof d === 'string' ? d : t('common.backendDown'));
+      else setError(typeof d === 'string' ? d : t(downKey()));
     } finally { setLoading(false); }
   };
 

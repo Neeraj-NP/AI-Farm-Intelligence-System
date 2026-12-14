@@ -16,6 +16,8 @@ import MandiPrices from './pages/MandiPrices';
 import KrishiMitra from './pages/KrishiMitra';
 import Profile from './pages/Profile';
 import { useProfile } from './profile';
+import { OfflineBar, InstallMenuItem } from './components/Offline';
+import { useOnline } from './offline';
 import './styles/App.css';
 
 const NAV = [
@@ -58,6 +60,7 @@ function Shell({ dark, setDark }) {
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const profile = useProfile();
+  const online = useOnline();
 
   // Close the "More" sheet after navigating, and start each page at the top.
   useEffect(() => {
@@ -85,7 +88,8 @@ function Shell({ dark, setDark }) {
           style={{ color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
           <Sprout size={18} strokeWidth={2.5} />
           {t('common.appName')}
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse-dot" />
+          <span className={`w-2 h-2 rounded-full ${online ? 'bg-green-500 animate-pulse-dot' : 'bg-amber-500'}`}
+            title={online ? undefined : t('offline.noInternet')} />
         </NavLink>
 
         <div className="flex items-center gap-0.5">
@@ -120,6 +124,7 @@ function Shell({ dark, setDark }) {
           </button>
         </div>
       </nav>
+      <OfflineBar />
 
       {/* ── Content ── */}
       <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-10 pb-28 lg:pb-10">
@@ -176,6 +181,7 @@ function Shell({ dark, setDark }) {
                     {t(`common.nav.${key}`)}
                   </NavLink>
                 ))}
+                <InstallMenuItem />
               </div>
             </motion.div>
           </>
