@@ -6,6 +6,7 @@ import { getWeather } from '../api';
 import { useI18n } from '../i18n';
 import useVoiceInput from '../hooks/useVoiceInput';
 import { MicButton, VoiceNote } from '../components/Voice';
+import { loadProfile } from '../profile';
 
 // Icon from OpenWeather's language-independent `condition` (weather[0].main)
 const W_ICON = c => ({
@@ -67,7 +68,7 @@ export default function WeatherAdvisory() {
   const guideRef = useRef(null);
   const inView = useInView(guideRef, { once: true });
 
-  const fetchWeather = useCallback(async (q, name) => {
+  const fetchWeather = useCallback(async (q, name, notFoundKey = 'weather.notFound') => {
     setLoading(true); setError('');
     try {
       const { data } = await getWeather({ ...q, lang });
@@ -77,10 +78,16 @@ export default function WeatherAdvisory() {
       const msg = err.response?.data?.detail;
       setResult(null);
       if (status === 500 && typeof msg === 'string' && msg.includes('OPENWEATHER_API_KEY')) setError(t('weather.keyMissing'));
-      else if (status === 404) setError(t('weather.notFound', { name: name || q.city || '' }));
+      else if (status === 404) setError(t(notFoundKey, { name: name || q.city || '' }));
       else setError(typeof msg === 'string' ? msg : t('common.backendDown'));
     } finally { setLoading(false); }
   }, [lang, t]);
+
+  // Open on the farmer's district when they have saved one
+  useEffect(() => {
+    const d = loadProfile()?.district;
+    if (d) { setCity(d); fetchWeather({ city: `${d},IN` }, d, 'weather.profileNotFound'); }
+  }, []);
 
   // Re-fetch in the new language so advice and descriptions match the UI
   useEffect(() => {

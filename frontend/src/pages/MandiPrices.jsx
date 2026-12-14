@@ -5,24 +5,8 @@ import { IndianRupee, MapPin, TrendingUp, TrendingDown, Minus, Info, CalendarDay
 import { getMandiPrices } from '../api';
 import { useI18n } from '../i18n';
 import { stateLabel } from '../i18n/states';
-
-// Keys match backend/mandi_data.py COMMODITIES; grouped for the picker
-const GROUPS = [
-  { key: 'cereals', items: ['wheat', 'paddy', 'rice', 'maize', 'bajra', 'jowar'] },
-  { key: 'pulses', items: ['gram', 'arhar', 'moong', 'urad', 'masoor'] },
-  { key: 'oilseeds', items: ['mustard', 'soyabean', 'groundnut', 'cotton'] },
-  { key: 'vegetables', items: ['potato', 'onion', 'tomato', 'cauliflower', 'cabbage', 'brinjal', 'bhindi', 'green_chilli', 'peas', 'garlic', 'ginger'] },
-  { key: 'fruits', items: ['banana', 'apple', 'mango', 'coconut'] },
-];
-
-// State names exactly as the AGMARKNET feed spells them (backend/mandi_data.py STATES)
-const STATES = [
-  'Andhra Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chattisgarh', 'Goa', 'Gujarat',
-  'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala',
-  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Nagaland', 'NCT of Delhi',
-  'Odisha', 'Pondicherry', 'Punjab', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Tripura',
-  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-];
+import { GROUPS, STATES } from '../data/mandi';
+import { useProfile, profileCrops } from '../profile';
 
 const ROWS_SHOWN = 25;
 const card = { background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' };
@@ -45,6 +29,10 @@ export default function MandiPrices() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const profile = useProfile();
+  // The farmer's own crops first, for one-tap switching
+  const mine = profileCrops(profile).map(c => c.mandi).filter(Boolean);
+  const pickerRows = mine.length ? [{ key: 'mine', items: mine }, ...GROUPS] : GROUPS;
 
   const stateName = s => (s ? stateLabel(s, lang) : t('mandi.allIndia'));
   const cropName = k => t(`mandi.commodities.${k}`);
@@ -134,9 +122,9 @@ export default function MandiPrices() {
 
         <p className={`${label} mb-3`} style={{ color: 'var(--text-3)' }}>{t('mandi.commodityLabel')}</p>
         <div className="flex flex-col gap-3">
-          {GROUPS.map(g => (
+          {pickerRows.map(g => (
             <div key={g.key} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
-              <span className="text-[12px] font-semibold sm:w-[150px] flex-shrink-0 sm:pt-1" style={{ color: 'var(--text-2)' }}>{t(`mandi.groups.${g.key}`)}</span>
+              <span className="text-[12px] font-semibold sm:w-[150px] flex-shrink-0 sm:pt-1" style={{ color: 'var(--text-2)' }}>{g.key === 'mine' ? t('profile.yourCrops') : t(`mandi.groups.${g.key}`)}</span>
               <div className="flex gap-1.5 flex-wrap flex-1">
                 {g.items.map(k => {
                   const active = k === commodity;
