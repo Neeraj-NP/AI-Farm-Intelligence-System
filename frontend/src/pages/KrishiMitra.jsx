@@ -5,6 +5,7 @@ import { sendChat, getChatStatus } from '../api';
 import { useI18n } from '../i18n';
 import useVoiceInput from '../hooks/useVoiceInput';
 import { MicButton, VoiceNote } from '../components/Voice';
+import { useOnline, isOffline } from '../offline';
 
 const HISTORY_KEY = 'chat.messages';
 const PLACE_KEY = 'chat.place';
@@ -28,14 +29,18 @@ export default function KrishiMitra() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [available, setAvailable] = useState(null);   // null = checking
+  const [available, setAvailable] = useState(null);   // null = checking (or no connection)
+  const online = useOnline();
   const endRef = useRef(null);
   const askVoice = useVoiceInput({ value: input, onChange: setInput, lang, maxLength: 2000 });
   const placeVoice = useVoiceInput({ value: place, onChange: setPlace, lang, maxLength: 120 });
 
+  // Ask the server whether chat is set up; again when the connection comes back
   useEffect(() => {
-    getChatStatus().then(r => setAvailable(!!r.data.available)).catch(() => setAvailable(false));
-  }, []);
+    if (!online) return;
+    getChatStatus().then(r => setAvailable(!!r.data.available))
+      .catch(err => setAvailable(!err.response && isOffline() ? null : false));
+  }, [online]);
   useEffect(() => { localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-KEEP))); }, [messages]);
   useEffect(() => { localStorage.setItem(PLACE_KEY, place); }, [place]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
@@ -53,6 +58,7 @@ export default function KrishiMitra() {
     } catch (err) {
       const s = err.response?.status;
       if (s === 503) { setAvailable(false); setError(t('chat.unavailable')); }
+      else if (!err.response && isOffline()) setError(t('common.offline'));
       else setError(s === 429 ? t('chat.busy') : t('chat.error'));
       setMessages(m => m.slice(0, -1));       // let them edit and resend the question
       setInput(q);
@@ -64,7 +70,7 @@ export default function KrishiMitra() {
   };
   const clear = () => { setMessages([]); setError(''); };
   const suggestions = t('chat.suggestions');
-  const off = available === false;
+  const off = available === false && online;
 
   return (
     <div>
@@ -78,6 +84,11 @@ export default function KrishiMitra() {
       </motion.div>
 
       <div className="max-w-[820px] mx-auto">
+        {!online && (
+          <div role="status" className="rounded-[14px] p-4 mb-4 border-l-4 border-amber-500 bg-amber-50 text-amber-800 text-sm">
+            {t('chat.offline')}
+          </div>
+        )}
         {off && (
           <div role="alert" className="rounded-[14px] p-4 mb-4 border-l-4 border-amber-500 bg-amber-50 text-amber-800 text-sm">
             <strong>{t('chat.unavailable')}</strong> {t('chat.unavailableHint')}

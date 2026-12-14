@@ -14,6 +14,8 @@ import {
 import { checkHealth } from '../api';
 import { useI18n, cropLabel } from '../i18n';
 import FarmCard from '../components/FarmCard';
+import { InstallCard } from '../components/Offline';
+import { useOnline } from '../offline';
 
 Chart.register(RadarController, RadialLinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -94,16 +96,19 @@ export default function Dashboard() {
   const { t, tOr } = useI18n();
   const featureText = t('dashboard.features');
   const [apiOk, setApiOk] = useState(null);
+  const online = useOnline();
   const [soil, setSoil] = useState(PRESETS[0].values);
   const chartRef = useRef(null);
   const chartInst = useRef(null);
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
+  // Checked again when the connection comes back
   useEffect(() => {
+    if (!online) return;
     checkHealth()
       .then(() => setApiOk(true))
       .catch(() => setApiOk(false));
-  }, []);
+  }, [online]);
 
   /* radar chart */
   useEffect(() => {
@@ -150,8 +155,8 @@ export default function Dashboard() {
         <div className="flex gap-2 justify-center flex-wrap">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"
             style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-2)' }}>
-            <span className={`w-1.5 h-1.5 rounded-full ${apiOk === true ? 'bg-green-500 animate-pulse-dot' : apiOk === false ? 'bg-red-500' : 'bg-green-500 animate-pulse-dot'}`} />
-            {apiOk === true ? t('dashboard.backendLive') : apiOk === false ? t('dashboard.backendOffline') : t('dashboard.connecting')}
+            <span className={`w-1.5 h-1.5 rounded-full ${!online ? 'bg-amber-500' : apiOk === true ? 'bg-green-500 animate-pulse-dot' : apiOk === false ? 'bg-red-500' : 'bg-green-500 animate-pulse-dot'}`} />
+            {!online ? t('offline.noInternet') : apiOk === true ? t('dashboard.backendLive') : apiOk === false ? t('dashboard.backendOffline') : t('dashboard.connecting')}
           </span>
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800"><Zap size={11} />{t('dashboard.badgeCrop')}</span>
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"><Activity size={11} />{t('dashboard.badgeYield')}</span>
@@ -160,6 +165,7 @@ export default function Dashboard() {
 
       {/* ── The farmer's own farm ── */}
       <FarmCard />
+      <InstallCard />
 
       {/* ── Impact stats ── */}
       <Section delay={0.1}>

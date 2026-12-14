@@ -7,6 +7,8 @@ import { useI18n } from '../i18n';
 import { stateLabel } from '../i18n/states';
 import { GROUPS, STATES } from '../data/mandi';
 import { useProfile, profileCrops } from '../profile';
+import { downKey } from '../offline';
+import { SavedNote } from '../components/Offline';
 
 const ROWS_SHOWN = 25;
 const card = { background: 'var(--bg-card)', borderColor: 'var(--border-card)', boxShadow: 'var(--shadow-sm)' };
@@ -25,6 +27,7 @@ export default function MandiPrices() {
   const [commodity, setCommodity] = useState(() => stored('mandi.commodity', '', GROUPS.flatMap(g => g.items)));
   const [district, setDistrict] = useState('');
   const [data, setData] = useState(null);
+  const [savedAt, setSavedAt] = useState(null);     // set when the prices came from this phone
   const revealRef = useRevealOnPhone(data);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,17 +55,17 @@ export default function MandiPrices() {
     const t = tRef.current;
     setLoading(true); setError(''); setDistrict(''); setShowAll(false);
     try {
-      const { data: d } = await getMandiPrices({ commodity: c, state: s || undefined });
+      const res = await getMandiPrices({ commodity: c, state: s || undefined });
       if (req !== latest.current) return;
-      setData(d);
+      setData(res.data); setSavedAt(res.savedAt || null);
     } catch (err) {
       if (req !== latest.current) return;
       const status = err.response?.status;
       const msg = err.response?.data?.detail;
-      setData(null);
+      setData(null); setSavedAt(null);
       if (status === 500 && typeof msg === 'string' && msg.includes('DATA_GOV_API_KEY')) setError(t('mandi.keyInvalid'));
       else if (status === 502) setError(t('mandi.unavailable'));
-      else setError(typeof msg === 'string' ? msg : t('common.backendDown'));
+      else setError(typeof msg === 'string' ? msg : t(downKey()));
     } finally { if (req === latest.current) setLoading(false); }
   }, []);
 
@@ -164,6 +167,7 @@ export default function MandiPrices() {
       <AnimatePresence mode="wait">
         {data && !loading && (
           <motion.div ref={revealRef} key={`${data.commodity}-${data.state}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            <SavedNote at={savedAt} onRefresh={() => load(commodity, state)} className="mb-4" />
             {data.stale && (
               <p className="mb-4 text-[12px] p-3 rounded-[10px] border-l-4 border-orange-500 flex items-start gap-2"
                 style={{ background: 'var(--bg-muted)', color: 'var(--text-2)' }}>

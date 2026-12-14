@@ -590,3 +590,127 @@ describe('farmer profile', () => {
     expect(container.querySelector('#dy-area').value).toBe('2');
   });
 });
+
+describe('offline and install', () => {
+  const PRICES = {
+    commodity: 'wheat', state: 'Punjab', unit: 'INR/quintal', limited: false, stale: false,
+    records: [{ state: 'Punjab', district: 'Patiala', market: 'Patiala APMC', variety: 'Local', grade: 'FAQ', arrival_date: '2026-12-11', min_price: 2500, max_price: 2700, modal_price: 2650 }],
+    summary: { reports: 1, markets: 1, highest: 2650, highest_market: 'Patiala APMC', highest_district: 'Patiala', lowest: 2650, median: 2650, latest_date: '2026-12-11' },
+  };
+  const before = s => s.split('{time}')[0];
+  let onLine;
+  const goOffline = () => act(async () => { onLine.mockReturnValue(false); window.dispatchEvent(new Event('offline')); });
+  const goOnline = () => act(async () => { onLine.mockReturnValue(true); window.dispatchEvent(new Event('online')); });
+  beforeAll(() => { require('./offline').listenForInstall(); });
+  beforeEach(() => { onLine = jest.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true); });
+  afterEach(() => onLine.mockRestore());
+
+  test('saved mandi prices say how old they are, and refresh when back online', async () => {
+    const at = new Date(2026, 11, 14, 10, 30).getTime();
+    api.getMandiPrices.mockResolvedValue({ data: PRICES, savedAt: at });
+    localStorage.setItem('mandi.state', 'Punjab');
+    localStorage.setItem('mandi.commodity', 'wheat');
+    onLine.mockReturnValue(false);
+    await renderAt('/mandi', 'hi');
+    await flush();
+    const note = () => container.querySelector('[data-testid=saved-note]');
+    expect(note().textContent).toContain(before(hi.offline.savedOffline));
+    expect(note().textContent).toContain('10:30');
+    expect(container.textContent).toContain('Patiala APMC');
+    expect(container.querySelector('[data-testid=offline-bar]').textContent).toBe(hi.offline.bar);
+
+    await goOnline();
+    expect(container.querySelector('[data-testid=offline-bar]')).toBeNull();
+    expect(note().textContent).toContain(before(hi.offline.savedServer));
+    api.getMandiPrices.mockResolvedValue({ data: PRICES });
+    await act(async () => buttonWith(hi.offline.refresh).click());
+    await flush();
+    expect(api.getMandiPrices).toHaveBeenCalledTimes(2);
+    expect(note()).toBeNull();
+    expect(missingKeys()).toEqual([]);
+  });
+
+  test('a saved yield forecast is marked too, with no refresh while offline', async () => {
+    api.getDistrictCrops.mockResolvedValue({ data: { options: [{ crop: 'wheat', season: 'Rabi', last_year: 2022, years: 25, area: 246200 }] }, savedAt: 1 });
+    api.getDistrictForecast.mockResolvedValue({ data: FORECAST, savedAt: Date.now() });
+    localStorage.setItem('dy.state', 'Punjab');
+    localStorage.setItem('dy.district', 'Ludhiana');
+    onLine.mockReturnValue(false);
+    await renderAt('/yield', 'en');
+    await flush(); await flush();
+    expect(container.querySelector('[data-testid=saved-note]').textContent).toContain(before(en.offline.savedOffline));
+    expect(container.querySelector('[data-testid=saved-note] button')).toBeNull();     // no refresh while offline
+  });
+
+  test('without a saved copy, pages say the phone is offline instead of blaming the server', async () => {
+    api.getMandiPrices.mockRejectedValue(new Error('Network Error'));
+    localStorage.setItem('mandi.commodity', 'wheat');
+    onLine.mockReturnValue(false);
+    await renderAt('/mandi', 'en');
+    await flush();
+    expect(container.querySelector('[role=alert]').textContent).toBe(en.common.offline);
+    expect(container.textContent).not.toContain(en.common.backendDown);
+  });
+
+  test('chat keeps earlier answers offline and does not claim it is switched off', async () => {
+    localStorage.setItem('chat.messages', JSON.stringify([
+      { role: 'user', content: 'गेहूँ में पानी कब दें?' }, { role: 'assistant', content: 'बुवाई के 21 दिन बाद पहली सिंचाई करें।' },
+    ]));
+    api.getChatStatus.mockRejectedValue(new Error('Network Error'));
+    api.sendChat.mockRejectedValue(new Error('Network Error'));
+    onLine.mockReturnValue(false);
+    await renderAt('/chat', 'hi');
+    await flush();
+    expect(api.getChatStatus).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(hi.chat.offline);
+    expect(container.textContent).not.toContain(hi.chat.unavailable);
+    expect(container.textContent).toContain('बुवाई के 21 दिन बाद');
+
+    const box = container.querySelector('textarea');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'धान का भाव?');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => container.querySelector('form button[type=submit]').click());
+    await flush();
+    expect(container.textContent).toContain(hi.common.offline);
+    expect(container.querySelector('textarea').value).toBe('धान का भाव?');     // kept to send later
+
+    api.getChatStatus.mockResolvedValue({ data: { available: true } });
+    await goOnline();
+    await flush();
+    expect(api.getChatStatus).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain(hi.chat.offline);
+  });
+
+  test('home page offers to install the app, and remembers "not now"', async () => {
+    await renderAt('/', 'en');
+    expect(container.querySelector('[data-testid=install-card]')).toBeNull();      // browser has not offered yet
+
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: jest.fn(), userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    await act(async () => window.dispatchEvent(offer));
+    expect(offer.defaultPrevented).toBe(true);
+    const card = () => container.querySelector('[data-testid=install-card]');
+    expect(card().textContent).toContain(en.offline.installTitle);
+
+    await act(async () => buttonWith(en.offline.notNow).click());
+    expect(card()).toBeNull();
+    expect(localStorage.getItem('install.dismissed')).toBe('1');
+
+    // still offered under "More"
+    await act(async () => container.querySelector('[data-testid=bottom-nav] button[aria-expanded]').click());
+    await act(async () => buttonWith(en.offline.installButton).click());
+    expect(offer.prompt).toHaveBeenCalledTimes(1);
+    expect(buttonWith(en.offline.installButton)).toBeUndefined();                   // the offer is used up
+  });
+
+  test('home page shows "no internet" instead of "backend offline"', async () => {
+    onLine.mockReturnValue(false);
+    await renderAt('/', 'hi');
+    expect(api.checkHealth).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(hi.offline.noInternet);
+    expect(container.textContent).not.toContain(hi.dashboard.backendOffline);
+  });
+});

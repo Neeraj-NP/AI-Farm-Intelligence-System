@@ -12,6 +12,7 @@ const en = {
     quickPresets: 'Quick presets',
     confidence: 'Confidence: {value}%',
     backendDown: 'Request failed. Is the backend running?',
+    offline: "You're offline. Connect to the internet and try again.",
     consultExpert: '⚠️ Consult a local agronomist or Krishi Vigyan Kendra for region-specific guidance.',
     units: { kgha: 'kg/ha', mm: 'mm', c: '°C', pct: '%', ms: 'm/s', tonnes: 'tonnes', hgha: 'hg/ha', tha: 'tonnes/ha', ph: '0–14' },
   },
@@ -538,6 +539,19 @@ const en = {
     quickYield: 'Yield forecast',
   },
 
+  offline: {
+    bar: 'No internet. Pages you opened before still work, with the prices, weather and yields saved on this phone.',
+    savedOffline: "You're offline. Showing what was saved on this phone on {time}.",
+    savedServer: "Couldn't get the latest from the server. Showing what was saved on this phone on {time}.",
+    refresh: 'Refresh',
+    installTitle: 'Add Krishi Buddy to your phone',
+    installText: 'It gets its own icon, opens full screen like an app, and pages you have opened work without internet.',
+    installButton: 'Install app',
+    iosHint: 'On iPhone: tap the Share button, then “Add to Home Screen”.',
+    notNow: 'Not now',
+    noInternet: 'No internet',
+  },
+
   voice: {
     start: 'Speak instead of typing',
     stop: 'Stop listening',
@@ -579,6 +593,7 @@ const en = {
     },
     unavailable: 'The assistant is not set up on this server yet.',
     unavailableHint: 'To turn it on, add ANTHROPIC_API_KEY to backend/.env and restart the backend.',
+    offline: "You're offline. Your earlier answers are below; new questions need internet.",
     busy: 'Too many questions right now. Please try again in a minute.',
     error: 'Could not get an answer. Please try again.',
     disclaimer: 'AI answers can be wrong. Before spraying or a big decision, confirm with your Krishi Vigyan Kendra, or call the free Kisan Call Centre: 1800-180-1551.',

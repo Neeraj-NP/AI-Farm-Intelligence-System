@@ -3,6 +3,7 @@ import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Sprout, FlaskConical, Info, ChevronDown, ChevronUp, Lightbulb } from 'lucide-react';
 import { predictCrop, explainPrediction } from '../api';
+import { downKey } from '../offline';
 import { useI18n, cropLabel, featureLabel, shapSummary } from '../i18n';
 
 const FIELDS = [
@@ -70,7 +71,7 @@ export default function CropRecommendation() {
       setExp(expl);
     } catch (err) {
       const d = err.response?.data?.detail;
-      setError(typeof d === 'string' ? d : t('common.backendDown'));
+      setError(typeof d === 'string' ? d : t(downKey()));
     } finally { setLoading(false); }
   };
 

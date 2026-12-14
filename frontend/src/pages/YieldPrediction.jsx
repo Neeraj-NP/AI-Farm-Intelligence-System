@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { BarChart2, TrendingUp, Info, MapPin, Globe } from 'lucide-react';
 import { Chart, LineElement, PointElement, LineController, CategoryScale, LinearScale, Tooltip, Filler } from 'chart.js';
 import { predictYield, explainPrediction, getSupportedCrops } from '../api';
+import { downKey } from '../offline';
 import { useI18n, yieldCropLabel, featureLabel, shapSummary } from '../i18n';
 import DistrictYield from './DistrictYield';
 
@@ -116,7 +117,7 @@ function GlobalYield() {
       setExp(explanation);
     } catch (err) {
       const d = err.response?.data?.detail;
-      setError(typeof d === 'string' ? d : t('common.backendDown'));
+      setError(typeof d === 'string' ? d : t(downKey()));
     } finally { setLoading(false); }
   };
 

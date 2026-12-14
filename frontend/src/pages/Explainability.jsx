@@ -3,6 +3,7 @@ import useRevealOnPhone from '../hooks/useRevealOnPhone';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BrainCircuit, Sprout, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
 import { explainPrediction } from '../api';
+import { downKey } from '../offline';
 import { useI18n, cropLabel, yieldCropLabel, featureLabel, shapSummary } from '../i18n';
 
 const PRESETS = {
@@ -58,7 +59,7 @@ export default function Explainability() {
             const { data } = await explainPrediction(model, features); setResult(data);
         } catch (err) {
             const d = err.response?.data?.detail;
-            setError(typeof d === 'string' ? d : t('common.backendDown'));
+            setError(typeof d === 'string' ? d : t(downKey()));
         } finally { setLoading(false); }
     };
 

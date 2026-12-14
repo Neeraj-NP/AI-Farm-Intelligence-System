@@ -7,6 +7,8 @@ import { useI18n } from '../i18n';
 import useVoiceInput from '../hooks/useVoiceInput';
 import { MicButton, VoiceNote } from '../components/Voice';
 import { loadProfile } from '../profile';
+import { downKey } from '../offline';
+import { SavedNote } from '../components/Offline';
 
 // Icon from OpenWeather's language-independent `condition` (weather[0].main)
 const W_ICON = c => ({
@@ -61,6 +63,7 @@ export default function WeatherAdvisory() {
   const cityVoice = useVoiceInput({ value: city, onChange: setCity, lang: 'en', maxLength: 100, replace: true });
   const [query, setQuery] = useState(null);      // last successful-or-attempted location
   const [result, setResult] = useState(null);
+  const [savedAt, setSavedAt] = useState(null);     // set when the weather came from this phone
   const revealRef = useRevealOnPhone(result);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -71,15 +74,15 @@ export default function WeatherAdvisory() {
   const fetchWeather = useCallback(async (q, name, notFoundKey = 'weather.notFound') => {
     setLoading(true); setError('');
     try {
-      const { data } = await getWeather({ ...q, lang });
-      setResult(data); setQuery(q);
+      const res = await getWeather({ ...q, lang });
+      setResult(res.data); setSavedAt(res.savedAt || null); setQuery(q);
     } catch (err) {
       const status = err.response?.status;
       const msg = err.response?.data?.detail;
-      setResult(null);
+      setResult(null); setSavedAt(null);
       if (status === 500 && typeof msg === 'string' && msg.includes('OPENWEATHER_API_KEY')) setError(t('weather.keyMissing'));
       else if (status === 404) setError(t(notFoundKey, { name: name || q.city || '' }));
-      else setError(typeof msg === 'string' ? msg : t('common.backendDown'));
+      else setError(typeof msg === 'string' ? msg : t(downKey()));
     } finally { setLoading(false); }
   }, [lang, t]);
 
@@ -182,6 +185,7 @@ export default function WeatherAdvisory() {
       <AnimatePresence>
         {result && (
           <motion.div ref={revealRef} key="weather" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+            <SavedNote at={savedAt} onRefresh={() => query && fetchWeather(query)} className="mb-4" />
             <div className="grid grid-cols-2 gap-4 mb-4">
               {/* Current conditions */}
               <div className="rounded-[22px] p-5 sm:p-7 border text-center" style={card}>

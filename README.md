@@ -15,6 +15,7 @@ An AI-powered farming assistant: crop recommendation, yield prediction, plant-di
 | 💬 Ask Krishi Mitra | A chat assistant on the Claude API. Farmers ask in Hindi or English in their own words; before answering it checks the app's live weather, mandi prices, district yields, crop recommendation and disease-detection coverage, so numbers come from real data, not guesses |
 | 🎙️ Voice typing | A mic in the chat box, the chat district field and the weather city search: speak in Hindi or English instead of typing. It uses the browser's own speech recognition (Chrome and Edge, including Chrome on Android); the speech goes to the browser maker's service (Google, in Chrome) to be turned into text, and the app says so the first time. The mic is hidden in browsers that can't do this |
 | 👨‍🌾 My farm | Farmers save their state, district, crops (up to 6) and land size once. Mandi, weather, district yield, disease and chat pages then start with those details, the mandi page lists their crops first, and the home page shows their farm with shortcuts. Stored only in the browser, never on the server (the chat sends the district along with questions) |
+| 📲 Install and use offline | Chrome on Android offers **Install app** on the home page (and under More): Krishi Buddy gets its own home-screen icon and opens full screen like an app. On iPhone, the home page explains Share → Add to Home Screen. Pages open without internet, and the last mandi prices, district yields, weather and disease crop list a farmer looked at stay on the phone (up to 40 answers), marked with the time they were saved. Chat questions, leaf photo checks and new predictions need internet; offline, the app says so instead of showing a server error |
 | 🗣️ Hindi / English | Every page, crop and disease name, and the weather advice can be switched to Hindi from the navbar |
 
 ## Project structure
@@ -167,7 +168,7 @@ docker run -p 8000:8000 --env-file backend/.env krishi-buddy-api
 
 The container listens on `$PORT`, so it works on Render, Railway and Cloud Run.
 
-**Frontend:** set `REACT_APP_API_URL` and run `npm run build`; deploy `frontend/build` to Vercel or Netlify. Add the frontend URL to the backend's `FRONTEND_URL`. Serve it over HTTPS: browsers only allow the microphone for voice typing on HTTPS pages (and localhost).
+**Frontend:** set `REACT_APP_API_URL` and run `npm run build`; deploy `frontend/build` to Vercel or Netlify. Add the frontend URL to the backend's `FRONTEND_URL`. Serve it over HTTPS: browsers only allow the microphone for voice typing on HTTPS pages (and localhost). The same goes for installing the app and opening it offline: the service worker (`public/sw.js`) runs only in production builds served over HTTPS. Serve `sw.js` and `index.html` without long caching so updates reach phones (Vercel and Netlify do this by default); files under `static/` have hashed names and can be cached for a year. App icons are in `public/icons/` and the app name and colours in `public/manifest.webmanifest`.
 
 ## License
 
