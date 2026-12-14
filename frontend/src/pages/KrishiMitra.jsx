@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, Send, RotateCcw, MapPin, Info, Wrench } from 'lucide-react';
 import { sendChat, getChatStatus } from '../api';
 import { useI18n } from '../i18n';
+import useVoiceInput from '../hooks/useVoiceInput';
+import { MicButton, VoiceNote } from '../components/Voice';
 
 const HISTORY_KEY = 'chat.messages';
 const PLACE_KEY = 'chat.place';
@@ -28,6 +30,8 @@ export default function KrishiMitra() {
   const [error, setError] = useState('');
   const [available, setAvailable] = useState(null);   // null = checking
   const endRef = useRef(null);
+  const askVoice = useVoiceInput({ value: input, onChange: setInput, lang, maxLength: 2000 });
+  const placeVoice = useVoiceInput({ value: place, onChange: setPlace, lang, maxLength: 120 });
 
   useEffect(() => {
     getChatStatus().then(r => setAvailable(!!r.data.available)).catch(() => setAvailable(false));
@@ -39,6 +43,7 @@ export default function KrishiMitra() {
   const ask = async (text) => {
     const q = text.trim();
     if (!q || loading) return;
+    askVoice.abort();
     const next = [...messages, { role: 'user', content: q }].slice(-KEEP);
     setMessages(next); setInput(''); setError(''); setLoading(true);
     try {
@@ -84,11 +89,15 @@ export default function KrishiMitra() {
           <label htmlFor="chat-place" className={`${label} flex items-center gap-1.5 whitespace-nowrap`} style={{ color: 'var(--text-3)' }}>
             <MapPin size={12} />{t('chat.placeLabel')}
           </label>
-          <input id="chat-place" value={place} onChange={e => setPlace(e.target.value)} maxLength={120}
-            placeholder={t('chat.placeHint')}
-            className="flex-1 px-3 py-2 rounded-[10px] border text-sm outline-none"
-            style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-1)' }} />
+          <div className="relative flex-1">
+            <input id="chat-place" value={place} onChange={e => setPlace(e.target.value)} maxLength={120}
+              placeholder={t('chat.placeHint')}
+              className={`w-full px-3 py-2 rounded-[10px] border text-sm outline-none ${placeVoice.supported ? 'pr-11' : ''}`}
+              style={{ background: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-1)' }} />
+            <MicButton voice={placeVoice} className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" />
+          </div>
         </div>
+        <VoiceNote voice={placeVoice} className="-mt-2 mb-4" />
 
         {/* Conversation */}
         <div className="rounded-[22px] border p-4 sm:p-6 mb-3 min-h-[320px]" style={card} aria-live="polite">
@@ -148,16 +157,21 @@ export default function KrishiMitra() {
           <p role="alert" className="mb-3 text-sm p-3 rounded-[10px] border-l-4 border-red-500 bg-red-50 text-red-700">{error}</p>
         )}
 
+        <VoiceNote voice={askVoice} className="mb-2" />
+
         {/* Input */}
         <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); ask(input); }}>
-          <textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey} rows={2} maxLength={2000}
-            placeholder={t('chat.placeholder')} aria-label={t('chat.placeholder')} disabled={off}
-            className="flex-1 px-4 py-3 rounded-[14px] border text-[15px] outline-none resize-none disabled:opacity-50"
-            style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-1)' }} />
-          <motion.button type="submit" whileTap={{ scale: 0.96 }} disabled={loading || !input.trim() || off}
-            className="h-12 px-5 flex items-center gap-2 rounded-[14px] text-sm font-semibold text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          <div className="relative flex-1 min-w-0">
+            <textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey} rows={2} maxLength={2000}
+              placeholder={t('chat.placeholder')} aria-label={t('chat.placeholder')} disabled={off}
+              className={`block w-full px-4 py-3 rounded-[14px] border text-[15px] outline-none resize-none disabled:opacity-50 ${askVoice.supported ? 'pr-12' : ''}`}
+              style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-1)' }} />
+            <MicButton voice={askVoice} disabled={off || loading} className="absolute right-1.5 bottom-1.5 h-10 w-10" />
+          </div>
+          <motion.button type="submit" whileTap={{ scale: 0.96 }} disabled={loading || !input.trim() || off} aria-label={t('chat.send')}
+            className="h-12 px-4 min-[400px]:px-5 flex items-center gap-2 rounded-[14px] text-sm font-semibold text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: '#15803d' }}>
-            <Send size={15} />{t('chat.send')}
+            <Send size={15} /><span className="hidden min-[400px]:inline">{t('chat.send')}</span>
           </motion.button>
           {messages.length > 0 && (
             <button type="button" onClick={clear} title={t('chat.clear')} aria-label={t('chat.clear')}

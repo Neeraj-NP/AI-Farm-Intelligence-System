@@ -4,6 +4,8 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { Search, Cloud, Thermometer, Droplets, Wind, MapPin, CalendarDays, Umbrella } from 'lucide-react';
 import { getWeather } from '../api';
 import { useI18n } from '../i18n';
+import useVoiceInput from '../hooks/useVoiceInput';
+import { MicButton, VoiceNote } from '../components/Voice';
 
 // Icon from OpenWeather's language-independent `condition` (weather[0].main)
 const W_ICON = c => ({
@@ -54,6 +56,8 @@ function AdviceList({ items, delay = 0 }) {
 export default function WeatherAdvisory() {
   const { t, lang } = useI18n();
   const [city, setCity] = useState('');
+  // English on purpose: the weather service looks places up by their English names
+  const cityVoice = useVoiceInput({ value: city, onChange: setCity, lang: 'en', maxLength: 100, replace: true });
   const [query, setQuery] = useState(null);      // last successful-or-attempted location
   const [result, setResult] = useState(null);
   const revealRef = useRevealOnPhone(result);
@@ -126,9 +130,12 @@ export default function WeatherAdvisory() {
         initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <p className={`${label} mb-4`} style={{ color: 'var(--text-3)' }}>{t('weather.searchTitle')}</p>
         <form className="flex gap-3 flex-wrap" onSubmit={e => { e.preventDefault(); searchCity(city); }}>
-          <input type="text" value={city} onChange={e => setCity(e.target.value)}
-            aria-label={t('weather.searchTitle')}
-            placeholder={t('weather.placeholder')} className="flex-1 min-w-[200px]" />
+          <div className="relative flex-1 min-w-[200px]">
+            <input type="text" value={city} onChange={e => setCity(e.target.value)}
+              aria-label={t('weather.searchTitle')}
+              placeholder={t('weather.placeholder')} className={`w-full ${cityVoice.supported ? '!pr-11' : ''}`} />
+            <MicButton voice={cityVoice} className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9" />
+          </div>
           <motion.button type="submit" disabled={loading} whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-5 py-2.5 rounded-[10px] font-semibold text-sm text-white cursor-pointer transition-all duration-200 whitespace-nowrap flex-shrink-0"
             style={{ background: '#15803d', minHeight: 42 }}>
@@ -140,6 +147,7 @@ export default function WeatherAdvisory() {
             <MapPin size={14} />{locating ? t('weather.locating') : t('weather.useLocation')}
           </button>
         </form>
+        <VoiceNote voice={cityVoice} className="mt-3" />
         <div className="flex gap-1.5 flex-wrap mt-3">
           {CITIES.map(c => (
             <button key={c} type="button" onClick={() => { setCity(c); searchCity(c); }}

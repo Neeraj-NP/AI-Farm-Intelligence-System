@@ -500,6 +500,20 @@ const en = {
     source: 'Source: AGMARKNET daily prices, published on data.gov.in by the Ministry of Agriculture & Farmers Welfare.',
   },
 
+  voice: {
+    start: 'Speak instead of typing',
+    stop: 'Stop listening',
+    listening: 'Listening… speak now',
+    privacy: 'Voice typing uses your browser’s speech service (Google, in Chrome). What you say is sent there to be turned into text.',
+    allow: 'Use voice',
+    cancel: 'Not now',
+    denied: 'The microphone is blocked. Allow it for this site in your browser settings.',
+    noSpeech: 'Didn’t hear anything. Tap the mic and try again.',
+    network: 'Voice typing needs an internet connection.',
+    noMic: 'No microphone found.',
+    failed: 'Voice typing stopped. Please try again.',
+  },
+
   chat: {
     title: 'Ask Krishi Mitra',
     subtitle: 'Your farming assistant. Ask in Hindi or English about crops, pests, weather, mandi prices or yields.',
