@@ -179,3 +179,11 @@ html { scroll-padding-top: 72px; }
 @media (max-width: 1023px) {
   html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
+
+/* Mic button while listening */
+.voice-on { animation: voice-pulse 1.4s ease-out infinite; }
+@keyframes voice-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  100% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .voice-on { animation: none; } }

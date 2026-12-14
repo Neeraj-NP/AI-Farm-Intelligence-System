@@ -371,3 +371,110 @@ test('mandi page shows the last crop picked even if an earlier answer arrives la
   expect(container.textContent).toContain('Onion Mandi');
   expect(container.textContent).not.toContain('Wheat Mandi');
 });
+
+describe('voice typing', () => {
+  // Stand-in for the browser's speech recognition
+  class FakeRec {
+    constructor() { FakeRec.all.push(this); }
+    start() { this.started = true; }
+    stop() { this.onend?.(); }
+    abort() { this.onerror?.({ error: 'aborted' }); this.onend?.(); }
+  }
+  const latest = () => FakeRec.all[FakeRec.all.length - 1];
+  const hear = (text) => act(() => latest().onresult?.({ results: [[{ transcript: text }]] }));
+  const end = () => act(() => latest().onend());
+  const fail = (error) => act(() => { latest().onerror({ error }); latest().onend(); });
+  const mic = () => container.querySelectorAll('button[aria-pressed]');
+  const typeInto = (el, v) => act(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  beforeEach(() => { FakeRec.all = []; window.webkitSpeechRecognition = FakeRec; });
+  afterEach(() => { delete window.webkitSpeechRecognition; });
+
+  test('asks once about privacy, then types spoken Hindi after what is already written', async () => {
+    await renderAt('/chat', 'hi');
+    await flush();
+    const box = container.querySelector('textarea');
+    const askMic = mic()[1];                         // [0] is the place field
+    expect(askMic.getAttribute('aria-label')).toBe(hi.voice.start);
+
+    await act(async () => askMic.click());
+    expect(container.textContent).toContain(hi.voice.privacy);
+    await act(async () => buttonWith(hi.voice.cancel).click());
+    expect(container.textContent).not.toContain(hi.voice.privacy);
+    expect(FakeRec.all).toHaveLength(0);
+
+    await typeInto(box, 'मेरे खेत में');
+    await act(async () => askMic.click());
+    await act(async () => buttonWith(hi.voice.allow).click());
+    expect(latest().lang).toBe('hi-IN');
+    expect(latest().started).toBe(true);
+    expect(askMic.getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain(hi.voice.listening);
+
+    await hear('गेहूं');                              // words arrive while still speaking
+    await hear('गेहूं में पीला रतुआ है');
+    expect(box.value).toBe('मेरे खेत में गेहूं में पीला रतुआ है');
+    await end();
+    expect(askMic.getAttribute('aria-pressed')).toBe('false');
+    expect(container.textContent).not.toContain(hi.voice.listening);
+    expect(api.sendChat).not.toHaveBeenCalled();     // the farmer checks it and sends
+
+    await act(async () => askMic.click());           // no second privacy question
+    expect(container.textContent).not.toContain(hi.voice.privacy);
+    expect(FakeRec.all).toHaveLength(2);
+    expect(missingKeys()).toEqual([]);
+  });
+
+  test('explains a blocked microphone and silence', async () => {
+    localStorage.setItem('voice.ok', '1');
+    await renderAt('/chat', 'en');
+    await flush();
+    await act(async () => mic()[1].click());
+    await fail('not-allowed');
+    expect(container.textContent).toContain(en.voice.denied);
+
+    await act(async () => mic()[1].click());
+    expect(container.textContent).not.toContain(en.voice.denied);
+    await end();
+    expect(container.textContent).toContain(en.voice.noSpeech);
+  });
+
+  test('sending stops listening so late words do not refill the box', async () => {
+    localStorage.setItem('voice.ok', '1');
+    api.sendChat.mockResolvedValue({ data: { reply: 'ok', tools_used: [] } });
+    await renderAt('/chat', 'en');
+    await flush();
+    const box = container.querySelector('textarea');
+    await act(async () => mic()[1].click());
+    const rec = latest();
+    await hear('onion price in Nashik');
+    await act(async () => container.querySelector('form button[type=submit]').click());
+    await flush();
+    expect(api.sendChat).toHaveBeenCalledTimes(1);
+    expect(rec.onresult).toBeNull();
+    expect(box.value).toBe('');
+    expect(container.textContent).not.toContain(en.voice.noSpeech);
+  });
+
+  test('weather city listens in English even in Hindi and replaces the old name', async () => {
+    localStorage.setItem('voice.ok', '1');
+    await renderAt('/weather', 'hi');
+    await flush();
+    const city = container.querySelector('input[type=text]');
+    await typeInto(city, 'Delhi');
+    await act(async () => mic()[0].click());
+    expect(latest().lang).toBe('en-IN');
+    await hear('Varanasi');
+    expect(city.value).toBe('Varanasi');
+  });
+
+  test('no mic where the browser cannot do voice typing', async () => {
+    delete window.webkitSpeechRecognition;
+    await renderAt('/chat', 'en');
+    await flush();
+    expect(mic()).toHaveLength(0);
+  });
+});
